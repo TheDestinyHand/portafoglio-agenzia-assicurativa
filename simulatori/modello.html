@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulatori agenzia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for an insurance agent, calm and exact
+   IDEA a precision instrument: a long scale with a pointer, readout above, controls below
+   PICTURE tab 1: cumulative commissions curve over the years; tab 2: one long scale from 0 to target with the gap in orange
+   COLOUR aluminium ground, black ink, orange pointer #ff4f00; night #141517
+   TYPE Geist 500 for readouts, Geist for text
+   LAYOUT laptop: controls left 360px, readout + picture right; phone: title, picture, controls */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f6f6f7,#1d1f21);--ink:light-dark(#111214,#eceded);--mute:light-dark(#5d6168,#9a9ea5);--line:light-dark(#c9cbcf,#34373b);--acc:#ff4f00;--soft:light-dark(#d6d8dc,#2a2d31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 48px}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:20px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:600;margin:0}
+.note{color:var(--mute);font-size:14px;margin:6px 0 0}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:10px}
+.tabs button{font:inherit;font-weight:500;border:0;background:none;color:var(--ink);padding:10px 16px;border-radius:7px;cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--panel);box-shadow:0 1px 0 var(--line)}
+.tabs button:focus-visible,input:focus-visible,select:focus-visible,.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.view{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:20px}
+.view[hidden]{display:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.panel h2{font-size:17px;font-weight:600;margin:0 0 12px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) 108px;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--soft)}
+.row label{cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+input[type=number],select{font:inherit;font-size:16px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+select{text-align:left}
+.field{margin-top:16px}
+.field>label{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:4px}
+.field>label b{color:var(--ink);font-weight:600;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.read{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}
+.big{font-size:clamp(40px,6vw,72px);font-weight:600;letter-spacing:-.03em;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sub{color:var(--mute);font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:18px}
+.figs div{border-top:2px solid var(--ink);padding-top:8px}
+.figs span{display:block;font-size:13px;color:var(--mute)}
+.figs b{font-size:22px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fig{position:relative;height:300px;margin-top:18px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Geist,system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.add{margin-top:18px;padding:14px 16px;border-radius:10px;background:var(--soft);display:grid;gap:8px}
+.add p{margin:0}
+.acc{color:var(--acc);font-weight:600}
+.scale{position:relative;height:56px;margin:26px 0 34px;border-radius:6px;background:var(--soft);overflow:visible}
+.seg{position:absolute;top:0;bottom:0}
+.tick{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--acc);border-radius:2px}
+.tlab{position:absolute;top:64px;font-size:13px;color:var(--mute);white-space:nowrap;transform:translateX(-50%)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.chain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+.chain div{background:var(--soft);border-radius:10px;padding:12px 14px}
+.chain b{display:block;font-size:clamp(24px,3vw,34px);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chain span{font-size:14px;color:var(--mute)}
+.radios{display:flex;flex-wrap:wrap;gap:6px}
+.radios label{border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px}
+.radios input{accent-color:var(--acc)}
+.scroll{overflow-x:auto;max-height:420px;margin-top:14px;border-top:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{position:sticky;top:0;background:var(--panel);text-align:left;font-weight:500;color:var(--mute);padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:7px 6px;border-bottom:1px solid var(--soft)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.in td{background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.btn{font:inherit;font-size:14px;font-weight:500;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
+.head2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+@media(max-width:860px){.view{grid-template-columns:minmax(0,1fr)}.view .res{order:-1}}
+@media(max-width:520px){.chain{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:auto minmax(0,1fr) 96px}}
+@media(prefers-reduced-motion:no-preference){.seg,.tick,.tlab{transition:left .3s,width .3s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Strumenti per l'agenzia</h1>
+    <p class="note">Esempio con dati simulati: probabilità di rinnovo e premi tipici stimati dal portafoglio d'esempio, aliquote di provvigione ipotetiche.</p>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-valore" aria-selected="true" data-v="valore">Valore del cliente</button>
+    <button role="tab" id="t-obiettivi" aria-selected="false" data-v="obiettivi">Obiettivi</button>
+  </div>
+</header>
+
+<section class="view" id="v-valore" role="tabpanel" aria-labelledby="t-valore">
+  <div class="panel">
+    <h2>Polizze del cliente</h2>
+    <div id="prodlist"></div>
+    <div class="field"><label for="anni">Orizzonte <b id="anni-v"></b></label><input type="range" id="anni" min="3" max="15" value="10"></div>
+    <div class="field"><label for="sconto">Tasso di attualizzazione <b id="sconto-v"></b></label><input type="range" id="sconto" min="0" max="8" step="0.5" value="3"></div>
+  </div>
+  <div class="panel res">
+    <div class="read"><span class="big" id="v-big"></span><span class="sub" id="v-sub"></span></div>
+    <div class="figs">
+      <div><span>Provvigioni annue</span><b id="f-provv"></b></div>
+      <div><span>Probabilità di rinnovo</span><b id="f-rin"></b></div>
+      <div><span>Durata media attesa</span><b id="f-dur"></b></div>
+    </div>
+    <div class="fig"><svg id="curve" role="img" aria-label="Provvigioni attese cumulate per anno"></svg></div>
+    <div class="add">
+      <p><label for="extra">Se il cliente aggiunge</label></p>
+      <select id="extra"></select>
+      <p id="add-txt"></p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-obiettivi" role="tabpanel" aria-labelledby="t-obiettivi" hidden>
+  <div class="panel">
+    <h2>Obiettivo premi danni non auto</h2>
+    <div class="field"><label for="p25">Premi 2025</label><input type="number" id="p25" step="1000"></div>
+    <div class="field"><label for="cresc">Crescita richiesta dalla compagnia <b id="cresc-v"></b></label><input type="range" id="cresc" min="0" max="20" step="0.5" value="12"></div>
+    <div class="field"><label for="ytd">Premi 2026 al 30 novembre</label><input type="number" id="ytd" step="1000"></div>
+    <div class="field"><label for="dic">Stima di dicembre senza azioni</label><input type="number" id="dic" step="1000"></div>
+    <div class="field"><label>Prodotto da proporre</label><div class="radios" id="prodsel"></div></div>
+    <div class="field"><label for="ptip">Premio tipico del prodotto</label><input type="number" id="ptip" step="10"></div>
+    <div class="field"><label for="conv">Clienti contattati che comprano <b id="conv-v"></b></label><input type="range" id="conv" min="2" max="40" value="10"></div>
+  </div>
+  <div class="panel res">
+    <div class="read"><span class="big" id="o-big"></span><span class="sub" id="o-sub"></span></div>
+    <div class="scale" id="scale" aria-hidden="true"></div>
+    <div class="legend"><span><i style="background:var(--ink)"></i>Al 30 novembre</span><span><i style="background:var(--mute)"></i>Stima di dicembre</span><span><i style="background:var(--acc)"></i>Da recuperare</span></div>
+    <div class="chain" id="chain"></div>
+    <div class="head2" style="margin-top:22px"><h2 style="margin:0" id="l-title"></h2><button class="btn" id="copy">Copia i codici cliente</button></div>
+    <p class="note" id="l-note"></p>
+    <div class="scroll"><table><thead><tr><th class="n">#</th><th>Cliente</th><th class="n">Età</th><th>Polizze attuali</th><th class="n">Prob. di acquisto in un anno</th></tr></thead><tbody id="lista"></tbody></table></div>
+  </div>
+</section>
+</div>
+
+<script id="dati" type="application/json">__PARAMETRI__</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('dati').textContent);
+const $ = id => document.getElementById(id);
+const NOMI = {RCA:'RC auto', CASA:'Casa', INFORTUNI:'Infortuni', SALUTE:'Salute', MULTIRISCHI:'Multirischi impresa', TCM:'Temporanea caso morte', PIP:'Previdenza (PIP)', RISPARMIO:'Risparmio (premio unico)'};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = x => new Intl.NumberFormat('it-IT', {maximumFractionDigits: 0}).format(Math.round(x)) + ' €';
+const pct = (x, d = 0) => new Intl.NumberFormat('it-IT', {maximumFractionDigits: d, minimumFractionDigits: d}).format(100 * x) + '%';
+const num = (x, d = 0) => new Intl.NumberFormat('it-IT', {maximumFractionDigits: d, minimumFractionDigits: d}).format(x);
+const RIN = {}; D.rinnovo.forEach(r => { RIN[r.n] = r.rinnovo; });
+const rinnovo = n => n <= 0 ? 0 : RIN[Math.min(n, 3)];
+const P = {}; D.prodotti.forEach(p => { P[p.prodotto] = p; });
+
+/* ---------- Tab: valore del cliente ---------- */
+const stato = {RCA: true, CASA: false, INFORTUNI: false, SALUTE: false, MULTIRISCHI: false, TCM: false, PIP: false, RISPARMIO: false};
+const premi = {}; Object.keys(P).forEach(k => { premi[k] = P[k].premio_tipico; });
+$('prodlist').innerHTML = Object.keys(P).map(k => `<div class="row"><input type="checkbox" id="c-${k}" ${stato[k] ? 'checked' : ''}><label for="c-${k}">${NOMI[k]}</label><input type="number" id="p-${k}" value="${premi[k]}" step="10" aria-label="Premio ${NOMI[k]} in euro"></div>`).join('');
+
+function valore(sel, H, d) {
+  const n = sel.length, r = rinnovo(n);
+  const C = sel.reduce((s, k) => s + (k === 'RISPARMIO' ? 0 : premi[k] * P[k].provvigione), 0);
+  const cum = []; let v = 0;
+  for (let t = 0; t < H; t++) { v += C * r ** t / (1 + d) ** t; cum.push(v); }
+  return {n, r, C, V: v, cum};
+}
+function disegnaCurva(a, b, H) {
+  const s = $('curve'), W = s.clientWidth, Ht = s.clientHeight;
+  if (!W || !Ht) return;
+  const m = {l: 64, r: W < 520 ? 70 : 120, t: 16, b: 30};
+  const max = Math.max(...b.cum, ...a.cum, 1);
+  const x = i => m.l + (i / (H - 1)) * (W - m.l - m.r), y = v => Ht - m.b - v / max * (Ht - m.t - m.b);
+  const step = max > 4000 ? 1000 : max > 1500 ? 500 : max > 600 ? 200 : 100;
+  let g = '';
+  for (let v = 0; v <= max; v += step) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--soft)"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${esc(num(v))} €</text>`;
+  const every = W < 520 ? 2 : 1;
+  for (let i = 0; i < H; i += every) g += `<text x="${x(i)}" y="${Ht - 8}" text-anchor="middle">${i + 1}</text>`;
+  const line = c => c.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join('');
+  const area = line(a.cum) + `L${x(H - 1)},${y(0)}L${x(0)},${y(0)}Z`;
+  g += `<path d="${area}" fill="var(--ink)" fill-opacity=".08"/><path d="${line(a.cum)}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+  g += `<path d="${line(b.cum)}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
+  g += `<circle cx="${x(H - 1)}" cy="${y(b.V)}" r="4.5" fill="var(--acc)"/><circle cx="${x(H - 1)}" cy="${y(a.V)}" r="4" fill="var(--ink)"/>`;
+  const ya = y(a.V), yb = Math.min(y(b.V), ya - 18);
+  g += `<text x="${x(H - 1) + 10}" y="${yb + 4}" style="fill:var(--acc)">${W < 520 ? '+ prodotto' : 'Con il prodotto'}</text><text x="${x(H - 1) + 10}" y="${ya + 4}" style="fill:var(--ink)">Oggi</text>`;
+  g += `<text x="${m.l}" y="${Ht - 8}" text-anchor="end" dx="-8">anno</text>`;
+  s.innerHTML = g;
+}
+let ultimoA, ultimoB, ultimoH;
+function aggiornaValore() {
+  Object.keys(P).forEach(k => { stato[k] = $('c-' + k).checked; premi[k] = Math.max(0, +$('p-' + k).value || 0); });
+  const H = +$('anni').value, d = +$('sconto').value / 100;
+  $('anni-v').textContent = H + ' anni'; $('sconto-v').textContent = num(d * 100, 1) + '%';
+  const sel = Object.keys(P).filter(k => stato[k]);
+  const opz = Object.keys(P).filter(k => !stato[k]);
+  const ex = $('extra'), cur = ex.value;
+  ex.innerHTML = opz.map(k => `<option value="${k}">${NOMI[k]} (${eur(premi[k])})</option>`).join('');
+  if (opz.includes(cur)) ex.value = cur;
+  const a = valore(sel, H, d);
+  $('v-big').textContent = eur(a.V);
+  $('v-sub').textContent = sel.length ? `provvigioni attese in ${H} anni: è quanto perde l'agenzia se il cliente se ne va oggi` : 'Seleziona almeno una polizza';
+  $('f-provv').textContent = eur(a.C);
+  $('f-rin').textContent = sel.length ? pct(a.r, 1) : '–';
+  $('f-dur').textContent = sel.length ? num(1 / (1 - a.r), 1) + ' anni' : '–';
+  let b = a;
+  if (ex.value) {
+    const k = ex.value, sel2 = sel.concat(k);
+    b = valore(sel2, H, d);
+    if (k === 'RISPARMIO') { const up = premi[k] * P[k].provvigione; b.V += up; b.cum = b.cum.map(v => v + up); }
+    let soloProv = 0; const dC = k === 'RISPARMIO' ? 0 : premi[k] * P[k].provvigione;
+    for (let t = 0; t < H; t++) soloProv += dC * a.r ** t / (1 + d) ** t;
+    if (k === 'RISPARMIO') soloProv += premi[k] * P[k].provvigione;
+    const delta = b.V - a.V, fedelta = delta - soloProv;
+    $('add-txt').innerHTML = `Il valore sale a <b>${eur(b.V)}</b>: <span class="acc">+${eur(delta)}</span>. Di questi, ${eur(soloProv)} vengono dalle provvigioni del nuovo prodotto e ${eur(Math.max(fedelta, 0))} dal fatto che il cliente diventa più fedele (rinnovo dal ${pct(a.r, 1)} al ${pct(b.r, 1)}).` + (k === 'RISPARMIO' ? ' La polizza di risparmio paga la provvigione una sola volta, all\'ingresso.' : '');
+  } else $('add-txt').textContent = 'Il cliente ha già tutti i prodotti.';
+  ultimoA = a; ultimoB = b; ultimoH = H;
+  disegnaCurva(a, b, H);
+}
+document.getElementById('v-valore').addEventListener('input', aggiornaValore);
+const roCurva = new ResizeObserver(() => { if (ultimoA) disegnaCurva(ultimoA, ultimoB, ultimoH); });
+roCurva.observe($('curve'));
+
+/* ---------- Tab: obiettivi ---------- */
+const O = D.obiettivi;
+$('p25').value = O.premi_2025; $('ytd').value = O.premi_2026_ytd; $('dic').value = O.stima_dicembre;
+const SPINGI = ['CASA', 'INFORTUNI', 'SALUTE'];
+$('prodsel').innerHTML = SPINGI.map((k, i) => `<label><input type="radio" name="prod" value="${k}" ${i ? '' : 'checked'}>${NOMI[k]}</label>`).join('');
+$('ptip').value = P.CASA.premio_tipico;
+let ultimaLista = [];
+function aggiornaObiettivi(e) {
+  const prod = document.querySelector('input[name=prod]:checked').value;
+  if (e && e.target.name === 'prod') $('ptip').value = P[prod].premio_tipico;
+  const p25 = +$('p25').value || 0, cr = +$('cresc').value / 100, ytd = +$('ytd').value || 0, dic = +$('dic').value || 0;
+  const ptip = Math.max(1, +$('ptip').value || 1), conv = +$('conv').value / 100;
+  $('cresc-v').textContent = '+' + num(cr * 100, 1) + '%'; $('conv-v').textContent = num(conv * 100) + ' su 100';
+  const target = p25 * (1 + cr), atteso = ytd + dic, gap = Math.max(0, target - atteso);
+  const polizze = Math.ceil(gap / ptip), contatti = Math.ceil(polizze / conv);
+  if (gap > 0) { $('o-big').textContent = 'Mancano ' + eur(gap); $('o-sub').textContent = `all'obiettivo di ${eur(target)}`; }
+  else { $('o-big').textContent = 'Obiettivo raggiunto'; $('o-sub').textContent = `margine stimato di ${eur(atteso - target)} sui ${eur(target)} richiesti`; }
+  const top = Math.max(target, atteso) * 1.04, w = v => 100 * v / top;
+  $('scale').innerHTML = `<div class="seg" style="left:0;width:${w(ytd)}%;background:var(--ink);border-radius:6px 0 0 6px"></div><div class="seg" style="left:${w(ytd)}%;width:${w(dic)}%;background:var(--mute)"></div><div class="seg" style="left:${w(atteso)}%;width:${w(gap)}%;background:var(--acc)"></div><div class="tick" style="left:calc(${w(target)}% - 1px)"></div><div class="tlab" style="left:${Math.min(w(target), 88)}%">obiettivo ${esc(eur(target))}</div>`;
+  $('chain').innerHTML = gap > 0 ? `<div><b>${num(polizze)}</b><span>polizze ${esc(NOMI[prod].toLowerCase())} da ${esc(eur(ptip))}</span></div><div><b>${num(contatti)}</b><span>clienti da contattare</span></div><div><b>${num(Math.ceil(contatti / 4))}</b><span>contatti a settimana in 4 settimane</span></div>` : `<div><b>0</b><span>polizze aggiuntive necessarie</span></div><div><b>${num(Math.floor((atteso - target) / ptip))}</b><span>polizze di margine</span></div><div><b>–</b><span>la lista serve per il prossimo anno</span></div>`;
+  const L = D.liste[prod] || [];
+  ultimaLista = L;
+  const quanti = Math.min(contatti, L.length);
+  $('l-title').textContent = `Da chi partire: clienti più propensi alla polizza ${NOMI[prod].toLowerCase()}`;
+  $('l-note').textContent = gap > 0 ? (contatti > L.length ? `Servono ${num(contatti)} contatti ma l'elenco ne contiene ${L.length}: oltre a questi, il resto va cercato tra nuovi clienti o con un altro prodotto.` : `Evidenziati i primi ${num(quanti)}, quelli da contattare per primi. Solo clienti con consenso commerciale; la probabilità è quella di un acquisto spontaneo, senza contatto, e serve a ordinare l'elenco.`) : 'Solo clienti con consenso commerciale, in ordine di propensione.';
+  $('lista').innerHTML = L.map((r, i) => `<tr class="${i < quanti ? 'in' : ''}"><td class="n">${i + 1}</td><td>${esc(r.id)}</td><td class="n">${esc(r.eta)}</td><td>${esc(String(r.prodotti).split('+').map(k => NOMI[k] || k).join(', '))}</td><td class="n">${esc(pct(r.p, 1))}</td></tr>`).join('');
+}
+document.getElementById('v-obiettivi').addEventListener('input', aggiornaObiettivi);
+$('copy').addEventListener('click', () => {
+  const testo = ultimaLista.map(r => r.id).join('\n');
+  const b = $('copy');
+  Promise.resolve().then(() => navigator.clipboard.writeText(testo))
+    .then(() => { b.textContent = 'Copiati'; }, () => { b.textContent = 'Copia non riuscita'; })
+    .finally(() => setTimeout(() => { b.textContent = 'Copia i codici cliente'; }, 1800));
+});
+
+/* ---------- Schede ---------- */
+function mostra(v) {
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === v)));
+  $('v-valore').hidden = v !== 'valore'; $('v-obiettivi').hidden = v !== 'obiettivi';
+  if (v === 'valore') aggiornaValore();
+}
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => { location.hash = b.dataset.v; mostra(b.dataset.v); }));
+window.addEventListener('hashchange', () => mostra(location.hash === '#obiettivi' ? 'obiettivi' : 'valore'));
+$('extra').value = 'CASA';
+aggiornaObiettivi();
+mostra(location.hash === '#obiettivi' ? 'obiettivi' : 'valore');
+}
+</script>
+</body>
+</html>

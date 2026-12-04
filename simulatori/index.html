@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulatori agenzia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for an insurance agent, calm and exact
+   IDEA a precision instrument: a long scale with a pointer, readout above, controls below
+   PICTURE tab 1: cumulative commissions curve over the years; tab 2: one long scale from 0 to target with the gap in orange
+   COLOUR aluminium ground, black ink, orange pointer #ff4f00; night #141517
+   TYPE Geist 500 for readouts, Geist for text
+   LAYOUT laptop: controls left 360px, readout + picture right; phone: title, picture, controls */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f6f6f7,#1d1f21);--ink:light-dark(#111214,#eceded);--mute:light-dark(#5d6168,#9a9ea5);--line:light-dark(#c9cbcf,#34373b);--acc:#ff4f00;--soft:light-dark(#d6d8dc,#2a2d31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 48px}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:20px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:600;margin:0}
+.note{color:var(--mute);font-size:14px;margin:6px 0 0}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:10px}
+.tabs button{font:inherit;font-weight:500;border:0;background:none;color:var(--ink);padding:10px 16px;border-radius:7px;cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--panel);box-shadow:0 1px 0 var(--line)}
+.tabs button:focus-visible,input:focus-visible,select:focus-visible,.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.view{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:20px}
+.view[hidden]{display:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.panel h2{font-size:17px;font-weight:600;margin:0 0 12px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) 108px;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--soft)}
+.row label{cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+input[type=number],select{font:inherit;font-size:16px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+select{text-align:left}
+.field{margin-top:16px}
+.field>label{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:4px}
+.field>label b{color:var(--ink);font-weight:600;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.read{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}
+.big{font-size:clamp(40px,6vw,72px);font-weight:600;letter-spacing:-.03em;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sub{color:var(--mute);font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:18px}
+.figs div{border-top:2px solid var(--ink);padding-top:8px}
+.figs span{display:block;font-size:13px;color:var(--mute)}
+.figs b{font-size:22px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fig{position:relative;height:300px;margin-top:18px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Geist,system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.add{margin-top:18px;padding:14px 16px;border-radius:10px;background:var(--soft);display:grid;gap:8px}
+.add p{margin:0}
+.acc{color:var(--acc);font-weight:600}
+.scale{position:relative;height:56px;margin:26px 0 34px;border-radius:6px;background:var(--soft);overflow:visible}
+.seg{position:absolute;top:0;bottom:0}
+.tick{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--acc);border-radius:2px}
+.tlab{position:absolute;top:64px;font-size:13px;color:var(--mute);white-space:nowrap;transform:translateX(-50%)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.chain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+.chain div{background:var(--soft);border-radius:10px;padding:12px 14px}
+.chain b{display:block;font-size:clamp(24px,3vw,34px);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chain span{font-size:14px;color:var(--mute)}
+.radios{display:flex;flex-wrap:wrap;gap:6px}
+.radios label{border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px}
+.radios input{accent-color:var(--acc)}
+.scroll{overflow-x:auto;max-height:420px;margin-top:14px;border-top:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{position:sticky;top:0;background:var(--panel);text-align:left;font-weight:500;color:var(--mute);padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:7px 6px;border-bottom:1px solid var(--soft)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.in td{background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.btn{font:inherit;font-size:14px;font-weight:500;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
+.head2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+@media(max-width:860px){.view{grid-template-columns:minmax(0,1fr)}.view .res{order:-1}}
+@media(max-width:520px){.chain{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:auto minmax(0,1fr) 96px}}
+@media(prefers-reduced-motion:no-preference){.seg,.tick,.tlab{transition:left .3s,width .3s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Strumenti per l'agenzia</h1>
+    <p class="note">Esempio con dati simulati: probabilità di rinnovo e premi tipici stimati dal portafoglio d'esempio, aliquote di provvigione ipotetiche.</p>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-valore" aria-selected="true" data-v="valore">Valore del cliente</button>
+    <button role="tab" id="t-obiettivi" aria-selected="false" data-v="obiettivi">Obiettivi</button>
+  </div>
+</header>
+
+<section class="view" id="v-valore" role="tabpanel" aria-labelledby="t-valore">
+  <div class="panel">
+    <h2>Polizze del cliente</h2>
+    <div id="prodlist"></div>
+    <div class="field"><label for="anni">Orizzonte <b id="anni-v"></b></label><input type="range" id="anni" min="3" max="15" value="10"></div>
+    <div class="field"><label for="sconto">Tasso di attualizzazione <b id="sconto-v"></b></label><input type="range" id="sconto" min="0" max="8" step="0.5" value="3"></div>
+  </div>
+  <div class="panel res">
+    <div class="read"><span class="big" id="v-big"></span><span class="sub" id="v-sub"></span></div>
+    <div class="figs">
+      <div><span>Provvigioni annue</span><b id="f-provv"></b></div>
+      <div><span>Probabilità di rinnovo</span><b id="f-rin"></b></div>
+      <div><span>Durata media attesa</span><b id="f-dur"></b></div>
+    </div>
+    <div class="fig"><svg id="curve" role="img" aria-label="Provvigioni attese cumulate per anno"></svg></div>
+    <div class="add">
+      <p><label for="extra">Se il cliente aggiunge</label></p>
+      <select id="extra"></select>
+      <p id="add-txt"></p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-obiettivi" role="tabpanel" aria-labelledby="t-obiettivi" hidden>
+  <div class="panel">
+    <h2>Obiettivo premi danni non auto</h2>
+    <div class="field"><label for="p25">Premi 2025</label><input type="number" id="p25" step="1000"></div>
+    <div class="field"><label for="cresc">Crescita richiesta dalla compagnia <b id="cresc-v"></b></label><input type="range" id="cresc" min="0" max="20" step="0.5" value="12"></div>
+    <div class="field"><label for="ytd">Premi 2026 al 30 novembre</label><input type="number" id="ytd" step="1000"></div>
+    <div class="field"><label for="dic">Stima di dicembre senza azioni</label><input type="number" id="dic" step="1000"></div>
+    <div class="field"><label>Prodotto da proporre</label><div class="radios" id="prodsel"></div></div>
+    <div class="field"><label for="ptip">Premio tipico del prodotto</label><input type="number" id="ptip" step="10"></div>
+    <div class="field"><label for="conv">Clienti contattati che comprano <b id="conv-v"></b></label><input type="range" id="conv" min="2" max="40" value="10"></div>
+  </div>
+  <div class="panel res">
+    <div class="read"><span class="big" id="o-big"></span><span class="sub" id="o-sub"></span></div>
+    <div class="scale" id="scale" aria-hidden="true"></div>
+    <div class="legend"><span><i style="background:var(--ink)"></i>Al 30 novembre</span><span><i style="background:var(--mute)"></i>Stima di dicembre</span><span><i style="background:var(--acc)"></i>Da recuperare</span></div>
+    <div class="chain" id="chain"></div>
+    <div class="head2" style="margin-top:22px"><h2 style="margin:0" id="l-title"></h2><button class="btn" id="copy">Copia i codici cliente</button></div>
+    <p class="note" id="l-note"></p>
+    <div class="scroll"><table><thead><tr><th class="n">#</th><th>Cliente</th><th class="n">Età</th><th>Polizze attuali</th><th class="n">Prob. di acquisto in un anno</th></tr></thead><tbody id="lista"></tbody></table></div>
+  </div>
+</section>
+</div>
+
+<script id="dati" type="application/json">{"rinnovo":[{"n":1,"rinnovo":0.8334,"casi":4411},{"n":2,"rinnovo":0.9324,"casi":1923},{"n":3,"rinnovo":0.9543,"casi":679},{"n":4,"rinnovo":0.9343,"casi":137}],"prodotti":[{"prodotto":"RCA","provvigione":0.08,"premio_tipico":500},{"prodotto":"CASA","provvigione":0.2,"premio_tipico":250},{"prodotto":"INFORTUNI","provvigione":0.22,"premio_tipico":280},{"prodotto":"SALUTE","provvigione":0.15,"premio_tipico":1130},{"prodotto":"MULTIRISCHI","provvigione":0.18,"premio_tipico":1930},{"prodotto":"TCM","provvigione":0.25,"premio_tipico":270},{"prodotto":"PIP","provvigione":0.06,"premio_tipico":1480},{"prodotto":"RISPARMIO","provvigione":0.015,"premio_tipico":24600}],"obiettivi":{"premi_2025":765168,"premi_2026_ytd":781487,"stima_dicembre":58334},"liste":{"CASA":[{"id":"C01525","eta":62,"prodotti":"RCA","p":0.0846},{"id":"C02191","eta":60,"prodotti":"INFORTUNI","p":0.0846},{"id":"C03263","eta":67,"prodotti":"RCA","p":0.0846},{"id":"C03636","eta":67,"prodotti":"RCA","p":0.0846},{"id":"C03925","eta":61,"prodotti":"INFORTUNI","p":0.0846},{"id":"C04158","eta":67,"prodotti":"RCA","p":0.0846},{"id":"C00476","eta":71,"prodotti":"RCA","p":0.0824},{"id":"C03441","eta":70,"prodotti":"RCA","p":0.0824},{"id":"C04747","eta":66,"prodotti":"RCA","p":0.0824},{"id":"C03371","eta":61,"prodotti":"INFORTUNI+RCA","p":0.0819},{"id":"C01018","eta":69,"prodotti":"RCA","p":0.0813},{"id":"C02706","eta":63,"prodotti":"RCA","p":0.0813},{"id":"C03044","eta":60,"prodotti":"RCA","p":0.0813},{"id":"C03369","eta":60,"prodotti":"RCA","p":0.0813},{"id":"C01032","eta":63,"prodotti":"RCA+SALUTE","p":0.0808},{"id":"C00342","eta":65,"prodotti":"RCA","p":0.0801},{"id":"C01221","eta":62,"prodotti":"RCA","p":0.0801},{"id":"C03094","eta":61,"prodotti":"RCA","p":0.0801},{"id":"C03937","eta":62,"prodotti":"RCA","p":0.0801},{"id":"C04129","eta":71,"prodotti":"RCA","p":0.0801},{"id":"C04175","eta":65,"prodotti":"INFORTUNI","p":0.0801},{"id":"C05032","eta":60,"prodotti":"RCA","p":0.0801},{"id":"C02498","eta":67,"prodotti":"RCA","p":0.0792},{"id":"C03118","eta":66,"prodotti":"RCA","p":0.0792},{"id":"C03516","eta":74,"prodotti":"INFORTUNI","p":0.0792},{"id":"C02612","eta":69,"prodotti":"RCA","p":0.078},{"id":"C03537","eta":62,"prodotti":"RCA","p":0.078},{"id":"C05117","eta":66,"prodotti":"RCA","p":0.078},{"id":"C00427","eta":62,"prodotti":"RCA+SALUTE","p":0.0768},{"id":"C00672","eta":73,"prodotti":"RCA+SALUTE","p":0.0768},{"id":"C01941","eta":65,"prodotti":"RCA+SALUTE","p":0.0768},{"id":"C04299","eta":52,"prodotti":"RCA+TCM","p":0.0765},{"id":"C00334","eta":70,"prodotti":"RCA","p":0.0756},{"id":"C01640","eta":67,"prodotti":"RCA","p":0.0756},{"id":"C02130","eta":67,"prodotti":"RCA","p":0.0756},{"id":"C05109","eta":62,"prodotti":"RCA","p":0.0756},{"id":"C02987","eta":61,"prodotti":"RCA+SALUTE","p":0.0752},{"id":"C02825","eta":68,"prodotti":"INFORTUNI+RCA","p":0.0748},{"id":"C02993","eta":71,"prodotti":"RCA+SALUTE","p":0.0748},{"id":"C03999","eta":69,"prodotti":"INFORTUNI+RCA","p":0.0748},{"id":"C04736","eta":65,"prodotti":"RCA+RISPARMIO","p":0.0744},{"id":"C04816","eta":70,"prodotti":"RCA+RISPARMIO","p":0.0744},{"id":"C04170","eta":53,"prodotti":"RCA+RISPARMIO","p":0.0743},{"id":"C04827","eta":68,"prodotti":"INFORTUNI+RCA","p":0.0738},{"id":"C03244","eta":61,"prodotti":"RCA+SALUTE","p":0.0727},{"id":"C00453","eta":73,"prodotti":"RCA","p":0.0727},{"id":"C00494","eta":66,"prodotti":"RCA","p":0.0727},{"id":"C02260","eta":63,"prodotti":"INFORTUNI","p":0.0727},{"id":"C02571","eta":60,"prodotti":"RCA","p":0.0727},{"id":"C02885","eta":60,"prodotti":"RCA","p":0.0727},{"id":"C03953","eta":66,"prodotti":"RCA+SALUTE","p":0.0722},{"id":"C00355","eta":41,"prodotti":"SALUTE+TCM","p":0.0722},{"id":"C00810","eta":61,"prodotti":"INFORTUNI+RCA","p":0.0719},{"id":"C04055","eta":65,"prodotti":"INFORTUNI+RCA","p":0.0719},{"id":"C04361","eta":65,"prodotti":"RCA+SALUTE","p":0.0719},{"id":"C02190","eta":67,"prodotti":"RISPARMIO","p":0.0719},{"id":"C02300","eta":65,"prodotti":"RISPARMIO","p":0.0719},{"id":"C04135","eta":60,"prodotti":"RCA","p":0.0715},{"id":"C05087","eta":73,"prodotti":"RCA","p":0.0715},{"id":"C01457","eta":64,"prodotti":"RCA+RISPARMIO","p":0.0714},{"id":"C02241","eta":60,"prodotti":"RCA+RISPARMIO","p":0.0714},{"id":"C00263","eta":52,"prodotti":"RCA","p":0.0714},{"id":"C00712","eta":49,"prodotti":"RCA","p":0.0714},{"id":"C01346","eta":59,"prodotti":"RCA","p":0.0714},{"id":"C02428","eta":50,"prodotti":"RCA","p":0.0714},{"id":"C02440","eta":57,"prodotti":"RCA","p":0.0714},{"id":"C02524","eta":52,"prodotti":"RCA","p":0.0714},{"id":"C03033","eta":51,"prodotti":"RCA","p":0.0714},{"id":"C03617","eta":57,"prodotti":"RCA","p":0.0714},{"id":"C04187","eta":50,"prodotti":"RCA","p":0.0714},{"id":"C04812","eta":49,"prodotti":"RCA","p":0.0714},{"id":"C00023","eta":55,"prodotti":"INFORTUNI+RCA","p":0.071},{"id":"C02490","eta":46,"prodotti":"INFORTUNI+RCA","p":0.071},{"id":"C02670","eta":57,"prodotti":"INFORTUNI+RCA","p":0.071},{"id":"C00856","eta":33,"prodotti":"INFORTUNI+RCA","p":0.0709},{"id":"C01810","eta":65,"prodotti":"RCA+SALUTE","p":0.0708},{"id":"C01078","eta":73,"prodotti":"PIP","p":0.0708},{"id":"C00628","eta":61,"prodotti":"RCA+TCM","p":0.0703},{"id":"C04120","eta":63,"prodotti":"RCA+RISPARMIO","p":0.0703},{"id":"C05165","eta":56,"prodotti":"INFORTUNI+RISPARMIO","p":0.0702},{"id":"C02467","eta":34,"prodotti":"RCA+TCM","p":0.0701},{"id":"C02871","eta":32,"prodotti":"INFORTUNI+PIP","p":0.0701},{"id":"C01414","eta":63,"prodotti":"RCA+RISPARMIO","p":0.0696},{"id":"C00464","eta":58,"prodotti":"RCA","p":0.0695},{"id":"C00674","eta":48,"prodotti":"RCA","p":0.0695},{"id":"C01037","eta":46,"prodotti":"RCA","p":0.0695},{"id":"C01074","eta":56,"prodotti":"RCA","p":0.0695},{"id":"C01214","eta":59,"prodotti":"RCA","p":0.0695},{"id":"C01369","eta":51,"prodotti":"RCA","p":0.0695},{"id":"C01711","eta":57,"prodotti":"RCA","p":0.0695},{"id":"C01712","eta":56,"prodotti":"RCA","p":0.0695},{"id":"C02454","eta":50,"prodotti":"RCA","p":0.0695},{"id":"C03641","eta":55,"prodotti":"RCA","p":0.0695},{"id":"C04864","eta":48,"prodotti":"RCA","p":0.0695},{"id":"C01420","eta":55,"prodotti":"RCA","p":0.0686},{"id":"C01613","eta":52,"prodotti":"RCA","p":0.0686},{"id":"C03470","eta":49,"prodotti":"RCA","p":0.0686},{"id":"C03539","eta":49,"prodotti":"RCA","p":0.0686},{"id":"C03725","eta":57,"prodotti":"RCA","p":0.0686},{"id":"C04088","eta":45,"prodotti":"INFORTUNI","p":0.0686},{"id":"C04493","eta":50,"prodotti":"RCA","p":0.0686},{"id":"C05077","eta":51,"prodotti":"RCA","p":0.0686},{"id":"C05184","eta":52,"prodotti":"RCA","p":0.0686},{"id":"C03427","eta":71,"prodotti":"RCA+RISPARMIO","p":0.0685},{"id":"C03939","eta":47,"prodotti":"RCA+SALUTE","p":0.0681},{"id":"C04509","eta":47,"prodotti":"INFORTUNI+RCA","p":0.0681},{"id":"C00254","eta":65,"prodotti":"RCA+RISPARMIO","p":0.0679},{"id":"C02184","eta":71,"prodotti":"RCA+RISPARMIO","p":0.0679},{"id":"C03346","eta":68,"prodotti":"RCA+RISPARMIO","p":0.0679},{"id":"C00764","eta":61,"prodotti":"RCA","p":0.0676},{"id":"C01274","eta":61,"prodotti":"RCA","p":0.0676},{"id":"C02497","eta":65,"prodotti":"RCA","p":0.0676},{"id":"C02738","eta":69,"prodotti":"RCA","p":0.0676},{"id":"C04582","eta":65,"prodotti":"RCA","p":0.0676},{"id":"C04738","eta":63,"prodotti":"RCA","p":0.0676},{"id":"C00103","eta":45,"prodotti":"RCA","p":0.0675},{"id":"C00151","eta":48,"prodotti":"RCA","p":0.0675},{"id":"C00277","eta":45,"prodotti":"RCA","p":0.0675},{"id":"C01164","eta":45,"prodotti":"RCA","p":0.0675},{"id":"C01217","eta":50,"prodotti":"INFORTUNI","p":0.0675},{"id":"C01454","eta":46,"prodotti":"RCA","p":0.0675},{"id":"C02646","eta":53,"prodotti":"RCA","p":0.0675},{"id":"C02774","eta":57,"prodotti":"RCA","p":0.0675},{"id":"C02807","eta":47,"prodotti":"INFORTUNI","p":0.0675},{"id":"C02935","eta":47,"prodotti":"RCA","p":0.0675},{"id":"C02988","eta":57,"prodotti":"INFORTUNI","p":0.0675},{"id":"C03228","eta":45,"prodotti":"RCA","p":0.0675},{"id":"C03296","eta":47,"prodotti":"RCA","p":0.0675},{"id":"C03342","eta":57,"prodotti":"RCA","p":0.0675},{"id":"C03399","eta":54,"prodotti":"RCA","p":0.0675},{"id":"C03429","eta":56,"prodotti":"RCA","p":0.0675},{"id":"C03687","eta":50,"prodotti":"RCA","p":0.0675},{"id":"C04893","eta":55,"prodotti":"RCA","p":0.0675},{"id":"C04257","eta":57,"prodotti":"RISPARMIO+TCM","p":0.0674},{"id":"C00022","eta":37,"prodotti":"RCA","p":0.0674},{"id":"C00086","eta":44,"prodotti":"RCA","p":0.0674},{"id":"C00291","eta":37,"prodotti":"RCA","p":0.0674},{"id":"C00309","eta":38,"prodotti":"RCA","p":0.0674},{"id":"C00385","eta":40,"prodotti":"RCA","p":0.0674},{"id":"C00408","eta":42,"prodotti":"RCA","p":0.0674},{"id":"C00874","eta":34,"prodotti":"RCA","p":0.0674},{"id":"C01262","eta":38,"prodotti":"RCA","p":0.0674},{"id":"C01767","eta":34,"prodotti":"RCA","p":0.0674},{"id":"C01825","eta":42,"prodotti":"RCA","p":0.0674},{"id":"C03449","eta":40,"prodotti":"RCA","p":0.0674},{"id":"C03915","eta":41,"prodotti":"INFORTUNI","p":0.0674},{"id":"C04096","eta":39,"prodotti":"RCA","p":0.0674},{"id":"C04378","eta":35,"prodotti":"RCA","p":0.0674},{"id":"C04693","eta":44,"prodotti":"RCA","p":0.0674},{"id":"C04758","eta":39,"prodotti":"RCA","p":0.0674}],"INFORTUNI":[{"id":"C04922","eta":26,"prodotti":"CASA+RCA+RISPARMIO","p":0.0976},{"id":"C00376","eta":25,"prodotti":"CASA+RCA+TCM","p":0.0772},{"id":"C04936","eta":25,"prodotti":"RCA+RISPARMIO+SALUTE","p":0.0772},{"id":"C04166","eta":25,"prodotti":"CASA+RISPARMIO+SALUTE","p":0.0748},{"id":"C02741","eta":49,"prodotti":"CASA+PIP+RCA","p":0.0637},{"id":"C04866","eta":31,"prodotti":"CASA+RCA+TCM","p":0.0626},{"id":"C00008","eta":49,"prodotti":"CASA+RCA+SALUTE","p":0.0599},{"id":"C04705","eta":53,"prodotti":"CASA+RCA+SALUTE","p":0.0596},{"id":"C04012","eta":41,"prodotti":"CASA+RCA+SALUTE","p":0.0588},{"id":"C04010","eta":77,"prodotti":"CASA+RCA+RISPARMIO","p":0.057},{"id":"C04990","eta":25,"prodotti":"CASA+RCA+TCM","p":0.0567},{"id":"C00317","eta":21,"prodotti":"RCA","p":0.0561},{"id":"C00916","eta":19,"prodotti":"RCA","p":0.0561},{"id":"C03479","eta":20,"prodotti":"RCA","p":0.0561},{"id":"C03491","eta":21,"prodotti":"RCA","p":0.0561},{"id":"C03530","eta":29,"prodotti":"RCA","p":0.0561},{"id":"C03631","eta":22,"prodotti":"RCA","p":0.0561},{"id":"C04283","eta":19,"prodotti":"RCA","p":0.0561},{"id":"C04671","eta":28,"prodotti":"RCA","p":0.0561},{"id":"C00147","eta":56,"prodotti":"PIP+SALUTE+TCM","p":0.0553},{"id":"C03589","eta":46,"prodotti":"CASA+PIP+RCA","p":0.0553},{"id":"C04557","eta":39,"prodotti":"CASA+PIP+TCM","p":0.0543},{"id":"C00026","eta":54,"prodotti":"RCA+RISPARMIO+SALUTE","p":0.0532},{"id":"C01942","eta":42,"prodotti":"CASA+PIP+RISPARMIO","p":0.0525},{"id":"C02202","eta":42,"prodotti":"CASA+RISPARMIO+SALUTE","p":0.0522},{"id":"C04732","eta":50,"prodotti":"PIP+RCA+SALUTE","p":0.0503},{"id":"C03421","eta":78,"prodotti":"CASA+RCA+SALUTE","p":0.0501},{"id":"C01636","eta":49,"prodotti":"CASA+PIP+RCA","p":0.05},{"id":"C03593","eta":52,"prodotti":"CASA+RCA+RISPARMIO+SALUTE","p":0.05},{"id":"C02343","eta":39,"prodotti":"CASA+PIP+RISPARMIO","p":0.0491},{"id":"C03495","eta":42,"prodotti":"CASA+RCA+RISPARMIO","p":0.0491},{"id":"C03695","eta":43,"prodotti":"CASA+RCA+RISPARMIO","p":0.0491},{"id":"C04849","eta":40,"prodotti":"CASA+RCA+RISPARMIO","p":0.0491},{"id":"C00645","eta":54,"prodotti":"CASA+RCA+TCM","p":0.0484},{"id":"C01453","eta":48,"prodotti":"CASA+RCA+TCM","p":0.0484},{"id":"C01905","eta":58,"prodotti":"CASA+RCA+TCM","p":0.0484},{"id":"C01917","eta":51,"prodotti":"RCA+SALUTE+TCM","p":0.0484},{"id":"C02363","eta":58,"prodotti":"RCA+SALUTE+TCM","p":0.0484},{"id":"C03099","eta":48,"prodotti":"RCA+RISPARMIO+TCM","p":0.0484},{"id":"C03247","eta":56,"prodotti":"CASA+PIP+TCM","p":0.0484},{"id":"C00805","eta":54,"prodotti":"CASA+PIP+RCA","p":0.0482},{"id":"C02111","eta":53,"prodotti":"CASA+RCA+RISPARMIO","p":0.0482},{"id":"C01515","eta":30,"prodotti":"CASA+RCA+RISPARMIO","p":0.0476},{"id":"C01759","eta":38,"prodotti":"CASA+RCA+TCM","p":0.0476},{"id":"C03901","eta":59,"prodotti":"CASA+RCA+SALUTE","p":0.0473},{"id":"C02080","eta":77,"prodotti":"RCA+RISPARMIO+SALUTE","p":0.0449},{"id":"C03110","eta":80,"prodotti":"CASA+PIP+RISPARMIO","p":0.0449},{"id":"C03222","eta":26,"prodotti":"CASA+RCA","p":0.0448},{"id":"C02699","eta":75,"prodotti":"PIP+RCA+RISPARMIO","p":0.0447},{"id":"C04139","eta":75,"prodotti":"CASA+RCA+RISPARMIO","p":0.0447},{"id":"C02710","eta":58,"prodotti":"CASA+RCA","p":0.0447},{"id":"C02878","eta":54,"prodotti":"CASA+RCA+SALUTE","p":0.0442},{"id":"C01886","eta":29,"prodotti":"RCA","p":0.0442},{"id":"C02970","eta":22,"prodotti":"RCA","p":0.0442},{"id":"C03322","eta":26,"prodotti":"RCA","p":0.0442},{"id":"C02720","eta":37,"prodotti":"CASA+RCA","p":0.0441},{"id":"C00253","eta":22,"prodotti":"RCA","p":0.0439},{"id":"C02115","eta":20,"prodotti":"RCA","p":0.0439},{"id":"C03517","eta":29,"prodotti":"RCA","p":0.0439},{"id":"C03576","eta":26,"prodotti":"RCA","p":0.0439},{"id":"C03907","eta":29,"prodotti":"RCA","p":0.0439},{"id":"C05068","eta":22,"prodotti":"RCA","p":0.0439},{"id":"C01549","eta":51,"prodotti":"CASA+RCA+RISPARMIO","p":0.0435},{"id":"C02383","eta":85,"prodotti":"CASA+PIP+RCA","p":0.0433},{"id":"C02366","eta":46,"prodotti":"CASA+RCA","p":0.0432},{"id":"C01605","eta":48,"prodotti":"CASA+RCA+SALUTE","p":0.0428},{"id":"C01190","eta":26,"prodotti":"PIP+RCA","p":0.0427},{"id":"C00497","eta":26,"prodotti":"RCA","p":0.0425},{"id":"C02514","eta":28,"prodotti":"RCA","p":0.0425},{"id":"C03305","eta":27,"prodotti":"CASA","p":0.0425},{"id":"C03086","eta":29,"prodotti":"CASA+RCA+RISPARMIO","p":0.0425},{"id":"C00286","eta":37,"prodotti":"CASA+RCA","p":0.0424},{"id":"C00544","eta":58,"prodotti":"CASA+RCA+SALUTE","p":0.0423},{"id":"C00545","eta":45,"prodotti":"CASA+RCA+SALUTE","p":0.0423},{"id":"C00088","eta":20,"prodotti":"RCA","p":0.0423},{"id":"C01899","eta":27,"prodotti":"RCA","p":0.0423},{"id":"C02059","eta":22,"prodotti":"RCA","p":0.0423},{"id":"C03707","eta":27,"prodotti":"RCA","p":0.0423},{"id":"C04563","eta":28,"prodotti":"RCA","p":0.0423},{"id":"C04755","eta":22,"prodotti":"RCA","p":0.0423},{"id":"C01049","eta":54,"prodotti":"CASA+RCA","p":0.042},{"id":"C02368","eta":47,"prodotti":"CASA+RCA","p":0.042},{"id":"C02831","eta":41,"prodotti":"CASA+RCA+SALUTE","p":0.0415},{"id":"C05122","eta":32,"prodotti":"CASA+PIP+TCM","p":0.0414},{"id":"C01105","eta":21,"prodotti":"RCA","p":0.0414},{"id":"C01341","eta":36,"prodotti":"RCA+SALUTE","p":0.0413},{"id":"C04496","eta":44,"prodotti":"CASA+PIP+RCA","p":0.0409},{"id":"C02212","eta":48,"prodotti":"PIP+RCA+TCM","p":0.0403},{"id":"C03396","eta":46,"prodotti":"CASA+PIP+RCA","p":0.0403},{"id":"C00297","eta":27,"prodotti":"RCA+SALUTE","p":0.0403},{"id":"C00188","eta":49,"prodotti":"RCA","p":0.0399},{"id":"C00364","eta":50,"prodotti":"RCA","p":0.0399},{"id":"C00961","eta":52,"prodotti":"RCA","p":0.0399},{"id":"C01583","eta":49,"prodotti":"RCA","p":0.0399},{"id":"C02435","eta":52,"prodotti":"RCA","p":0.0399},{"id":"C02694","eta":55,"prodotti":"RCA","p":0.0399},{"id":"C02707","eta":46,"prodotti":"RCA","p":0.0399},{"id":"C03456","eta":45,"prodotti":"RCA","p":0.0399},{"id":"C04170","eta":53,"prodotti":"RCA+RISPARMIO","p":0.0398},{"id":"C01997","eta":41,"prodotti":"CASA+PIP+SALUTE","p":0.0396},{"id":"C00804","eta":55,"prodotti":"CASA+PIP+TCM","p":0.0394},{"id":"C01116","eta":52,"prodotti":"CASA+RCA+RISPARMIO","p":0.0394},{"id":"C00730","eta":26,"prodotti":"TCM","p":0.0394},{"id":"C01665","eta":36,"prodotti":"RCA","p":0.0391},{"id":"C01904","eta":40,"prodotti":"RCA","p":0.0391},{"id":"C01919","eta":30,"prodotti":"RCA","p":0.0391},{"id":"C02203","eta":44,"prodotti":"RCA","p":0.0391},{"id":"C02247","eta":35,"prodotti":"CASA","p":0.0391},{"id":"C02692","eta":42,"prodotti":"RCA","p":0.0391},{"id":"C04308","eta":33,"prodotti":"RCA","p":0.0391},{"id":"C04426","eta":40,"prodotti":"RCA","p":0.0391},{"id":"C04957","eta":33,"prodotti":"RCA","p":0.0391},{"id":"C02467","eta":34,"prodotti":"RCA+TCM","p":0.0391},{"id":"C04609","eta":82,"prodotti":"CASA+RCA+SALUTE","p":0.0382},{"id":"C03876","eta":49,"prodotti":"RCA+RISPARMIO+TCM","p":0.0381},{"id":"C05161","eta":48,"prodotti":"CASA+RCA+TCM","p":0.0381},{"id":"C03048","eta":46,"prodotti":"CASA+RCA","p":0.038},{"id":"C03701","eta":48,"prodotti":"CASA+RCA","p":0.038},{"id":"C03307","eta":20,"prodotti":"PIP","p":0.0379},{"id":"C00349","eta":52,"prodotti":"CASA+PIP+RCA","p":0.0377},{"id":"C00990","eta":47,"prodotti":"CASA+RCA+RISPARMIO","p":0.0377},{"id":"C02493","eta":50,"prodotti":"CASA+RCA+RISPARMIO","p":0.0377},{"id":"C03829","eta":46,"prodotti":"CASA+RCA+RISPARMIO","p":0.0377},{"id":"C04793","eta":51,"prodotti":"CASA+PIP+RCA","p":0.0377},{"id":"C03705","eta":29,"prodotti":"RCA+RISPARMIO","p":0.0376},{"id":"C01357","eta":47,"prodotti":"RCA+TCM","p":0.0375},{"id":"C03762","eta":28,"prodotti":"RCA+RISPARMIO","p":0.0374},{"id":"C04749","eta":41,"prodotti":"CASA+RCA","p":0.0373},{"id":"C01461","eta":29,"prodotti":"RISPARMIO","p":0.0369},{"id":"C02815","eta":31,"prodotti":"PIP+RCA","p":0.0368},{"id":"C00241","eta":49,"prodotti":"CASA+PIP+SALUTE+TCM","p":0.0365},{"id":"C00634","eta":54,"prodotti":"CASA+PIP+RCA","p":0.0365},{"id":"C02776","eta":54,"prodotti":"CASA+PIP+RCA+RISPARMIO","p":0.0365},{"id":"C02996","eta":51,"prodotti":"CASA+RCA+TCM","p":0.0365},{"id":"C04087","eta":52,"prodotti":"CASA+PIP+RCA+RISPARMIO","p":0.0365},{"id":"C00559","eta":22,"prodotti":"CASA+RCA","p":0.0364},{"id":"C00827","eta":36,"prodotti":"PIP+RCA+TCM","p":0.0358},{"id":"C01687","eta":35,"prodotti":"RCA+SALUTE+TCM","p":0.0358},{"id":"C02483","eta":41,"prodotti":"CASA+RCA+TCM","p":0.0358},{"id":"C00403","eta":48,"prodotti":"RISPARMIO","p":0.0355},{"id":"C02533","eta":47,"prodotti":"RISPARMIO","p":0.0355},{"id":"C03562","eta":45,"prodotti":"RISPARMIO","p":0.0355},{"id":"C04390","eta":45,"prodotti":"TCM","p":0.0355},{"id":"C04641","eta":50,"prodotti":"TCM","p":0.0355},{"id":"C00308","eta":57,"prodotti":"CASA+RCA","p":0.0351},{"id":"C00929","eta":33,"prodotti":"PIP","p":0.0349},{"id":"C03011","eta":36,"prodotti":"RISPARMIO","p":0.0349},{"id":"C01914","eta":23,"prodotti":"RCA","p":0.0345},{"id":"C03476","eta":28,"prodotti":"RCA","p":0.0345},{"id":"C03575","eta":19,"prodotti":"RCA","p":0.0345}],"SALUTE":[{"id":"C04217","eta":70,"prodotti":"CASA+INFORTUNI+RCA","p":0.0374},{"id":"C03116","eta":64,"prodotti":"CASA+RCA+RISPARMIO","p":0.0362},{"id":"C00778","eta":68,"prodotti":"CASA+RCA","p":0.0349},{"id":"C03959","eta":65,"prodotti":"CASA+RCA","p":0.0349},{"id":"C04452","eta":62,"prodotti":"CASA+INFORTUNI+RCA","p":0.0339},{"id":"C01791","eta":68,"prodotti":"CASA+RISPARMIO","p":0.0337},{"id":"C02481","eta":69,"prodotti":"RCA+RISPARMIO","p":0.0337},{"id":"C05199","eta":67,"prodotti":"CASA+RCA","p":0.0331},{"id":"C00077","eta":67,"prodotti":"CASA+RCA+TCM","p":0.0327},{"id":"C02136","eta":66,"prodotti":"CASA+INFORTUNI+RCA","p":0.0321},{"id":"C05013","eta":62,"prodotti":"CASA+RISPARMIO","p":0.032},{"id":"C04321","eta":67,"prodotti":"INFORTUNI+RCA+RISPARMIO","p":0.0313},{"id":"C04926","eta":66,"prodotti":"CASA+RCA+RISPARMIO","p":0.0313},{"id":"C01577","eta":61,"prodotti":"CASA+INFORTUNI+RCA","p":0.0313},{"id":"C00579","eta":60,"prodotti":"CASA+PIP+RCA","p":0.0311},{"id":"C03892","eta":63,"prodotti":"CASA+INFORTUNI+PIP+RCA","p":0.0311},{"id":"C01929","eta":62,"prodotti":"CASA+RCA+RISPARMIO","p":0.0308},{"id":"C02716","eta":66,"prodotti":"CASA+RCA","p":0.0301},{"id":"C03653","eta":70,"prodotti":"CASA+INFORTUNI","p":0.0301},{"id":"C04002","eta":71,"prodotti":"CASA+RCA","p":0.0301},{"id":"C04694","eta":68,"prodotti":"CASA+RCA","p":0.0301},{"id":"C01639","eta":68,"prodotti":"CASA+RCA","p":0.0299},{"id":"C01457","eta":64,"prodotti":"RCA+RISPARMIO","p":0.0291},{"id":"C02241","eta":60,"prodotti":"RCA+RISPARMIO","p":0.0291},{"id":"C03661","eta":63,"prodotti":"CASA+RISPARMIO","p":0.0291},{"id":"C01287","eta":64,"prodotti":"INFORTUNI+RCA","p":0.0291},{"id":"C02161","eta":63,"prodotti":"CASA+RCA","p":0.0291},{"id":"C05168","eta":62,"prodotti":"CASA+RCA","p":0.0291},{"id":"C02007","eta":60,"prodotti":"CASA+INFORTUNI","p":0.029},{"id":"C02597","eta":65,"prodotti":"CASA+RCA","p":0.029},{"id":"C02896","eta":63,"prodotti":"CASA+RISPARMIO","p":0.0289},{"id":"C03561","eta":65,"prodotti":"CASA+RCA","p":0.0286},{"id":"C04587","eta":65,"prodotti":"CASA+RCA","p":0.0286},{"id":"C04766","eta":60,"prodotti":"CASA+RCA","p":0.0286},{"id":"C00453","eta":73,"prodotti":"RCA","p":0.0286},{"id":"C00494","eta":66,"prodotti":"RCA","p":0.0286},{"id":"C00692","eta":74,"prodotti":"CASA","p":0.0286},{"id":"C02260","eta":63,"prodotti":"INFORTUNI","p":0.0286},{"id":"C02571","eta":60,"prodotti":"RCA","p":0.0286},{"id":"C02885","eta":60,"prodotti":"RCA","p":0.0286},{"id":"C00899","eta":72,"prodotti":"CASA+INFORTUNI+RISPARMIO","p":0.0283},{"id":"C00982","eta":67,"prodotti":"CASA+RCA+TCM","p":0.0283},{"id":"C01201","eta":60,"prodotti":"CASA+PIP+RCA+RISPARMIO","p":0.0283},{"id":"C01290","eta":70,"prodotti":"CASA+RCA+RISPARMIO","p":0.0283},{"id":"C02422","eta":63,"prodotti":"CASA+PIP+RCA","p":0.0283},{"id":"C01380","eta":65,"prodotti":"CASA+INFORTUNI+RCA","p":0.0282},{"id":"C03594","eta":65,"prodotti":"CASA+RCA","p":0.0282},{"id":"C00662","eta":64,"prodotti":"RCA+RISPARMIO","p":0.0281},{"id":"C01414","eta":63,"prodotti":"RCA+RISPARMIO","p":0.028},{"id":"C03001","eta":61,"prodotti":"CASA+INFORTUNI+RCA","p":0.0278},{"id":"C05096","eta":60,"prodotti":"CASA+INFORTUNI+RCA","p":0.0278},{"id":"C00237","eta":73,"prodotti":"CASA+PIP","p":0.0276},{"id":"C00628","eta":61,"prodotti":"RCA+TCM","p":0.0276},{"id":"C04120","eta":63,"prodotti":"RCA+RISPARMIO","p":0.0276},{"id":"C04862","eta":68,"prodotti":"CASA+TCM","p":0.0276},{"id":"C01354","eta":60,"prodotti":"PIP","p":0.0276},{"id":"C00853","eta":66,"prodotti":"CASA+RCA","p":0.0276},{"id":"C00090","eta":62,"prodotti":"CASA+RCA","p":0.0275},{"id":"C00715","eta":62,"prodotti":"CASA+RCA","p":0.0275},{"id":"C01804","eta":65,"prodotti":"CASA+RCA","p":0.0275},{"id":"C02362","eta":61,"prodotti":"CASA+INFORTUNI","p":0.0275},{"id":"C02795","eta":67,"prodotti":"CASA+RCA","p":0.0275},{"id":"C04708","eta":63,"prodotti":"CASA+RCA","p":0.0275},{"id":"C00204","eta":60,"prodotti":"INFORTUNI+RISPARMIO","p":0.0274},{"id":"C01469","eta":61,"prodotti":"CASA+RISPARMIO","p":0.0274},{"id":"C01591","eta":62,"prodotti":"CASA+RCA+RISPARMIO","p":0.0273},{"id":"C04288","eta":62,"prodotti":"CASA+RCA+RISPARMIO","p":0.0273},{"id":"C01780","eta":73,"prodotti":"CASA+INFORTUNI+RCA+RISPARMIO","p":0.0272},{"id":"C01831","eta":62,"prodotti":"CASA+RCA+RISPARMIO","p":0.0272},{"id":"C03528","eta":65,"prodotti":"CASA+INFORTUNI+RCA+RISPARMIO","p":0.0272},{"id":"C03735","eta":62,"prodotti":"CASA+RCA+RISPARMIO","p":0.0272},{"id":"C04340","eta":68,"prodotti":"CASA+RCA+RISPARMIO","p":0.0272},{"id":"C04632","eta":60,"prodotti":"CASA+RCA+RISPARMIO","p":0.0272},{"id":"C01246","eta":62,"prodotti":"INFORTUNI+TCM","p":0.0272},{"id":"C04135","eta":60,"prodotti":"RCA","p":0.0271},{"id":"C04293","eta":61,"prodotti":"CASA","p":0.0271},{"id":"C05087","eta":73,"prodotti":"RCA","p":0.0271},{"id":"C01482","eta":63,"prodotti":"CASA+RCA+TCM","p":0.0268},{"id":"C02177","eta":67,"prodotti":"CASA+RCA+RISPARMIO","p":0.0268},{"id":"C03049","eta":73,"prodotti":"CASA+RCA+TCM","p":0.0268},{"id":"C03427","eta":71,"prodotti":"RCA+RISPARMIO","p":0.0266},{"id":"C00256","eta":93,"prodotti":"INFORTUNI+RCA","p":0.0266},{"id":"C04987","eta":84,"prodotti":"CASA+INFORTUNI+RISPARMIO","p":0.0263},{"id":"C04931","eta":69,"prodotti":"RISPARMIO","p":0.0262},{"id":"C04257","eta":57,"prodotti":"RISPARMIO+TCM","p":0.0259},{"id":"C00401","eta":67,"prodotti":"CASA+INFORTUNI+RCA+RISPARMIO","p":0.0259},{"id":"C03029","eta":62,"prodotti":"CASA+INFORTUNI+PIP+RCA","p":0.0259},{"id":"C04375","eta":64,"prodotti":"CASA+INFORTUNI+TCM","p":0.0259},{"id":"C04723","eta":60,"prodotti":"INFORTUNI+RCA+TCM","p":0.0259},{"id":"C00002","eta":63,"prodotti":"CASA+RCA","p":0.0258},{"id":"C04531","eta":60,"prodotti":"CASA+RCA","p":0.0258},{"id":"C04827","eta":68,"prodotti":"INFORTUNI+RCA","p":0.0258},{"id":"C01294","eta":66,"prodotti":"CASA+RCA+RISPARMIO","p":0.0258},{"id":"C02739","eta":69,"prodotti":"CASA+RCA+TCM","p":0.0258},{"id":"C02888","eta":60,"prodotti":"CASA+INFORTUNI+RISPARMIO+TCM","p":0.0258},{"id":"C03260","eta":60,"prodotti":"INFORTUNI+RCA+RISPARMIO","p":0.0258},{"id":"C02379","eta":66,"prodotti":"CASA+INFORTUNI+RCA+RISPARMIO","p":0.0257},{"id":"C03214","eta":73,"prodotti":"CASA+INFORTUNI+RCA+RISPARMIO","p":0.0256},{"id":"C02224","eta":79,"prodotti":"INFORTUNI+RCA+RISPARMIO","p":0.0255},{"id":"C02366","eta":46,"prodotti":"CASA+RCA","p":0.0254},{"id":"C02383","eta":85,"prodotti":"CASA+PIP+RCA","p":0.0249},{"id":"C00079","eta":72,"prodotti":"CASA+RCA","p":0.0249},{"id":"C01035","eta":67,"prodotti":"CASA+INFORTUNI","p":0.0249},{"id":"C02212","eta":48,"prodotti":"PIP+RCA+TCM","p":0.0249},{"id":"C03396","eta":46,"prodotti":"CASA+PIP+RCA","p":0.0249},{"id":"C00615","eta":74,"prodotti":"CASA+RCA","p":0.0249},{"id":"C00810","eta":61,"prodotti":"INFORTUNI+RCA","p":0.0249},{"id":"C01241","eta":68,"prodotti":"CASA+RCA","p":0.0249},{"id":"C04055","eta":65,"prodotti":"INFORTUNI+RCA","p":0.0249},{"id":"C01018","eta":69,"prodotti":"RCA","p":0.0247},{"id":"C02706","eta":63,"prodotti":"RCA","p":0.0247},{"id":"C03044","eta":60,"prodotti":"RCA","p":0.0247},{"id":"C03369","eta":60,"prodotti":"RCA","p":0.0247},{"id":"C00164","eta":62,"prodotti":"CASA+RCA","p":0.0245},{"id":"C01875","eta":69,"prodotti":"CASA+RCA","p":0.0245},{"id":"C02128","eta":63,"prodotti":"CASA+RCA","p":0.0245},{"id":"C02155","eta":64,"prodotti":"CASA+RCA","p":0.0245},{"id":"C01843","eta":67,"prodotti":"CASA+RCA","p":0.0243},{"id":"C02772","eta":63,"prodotti":"CASA+RCA","p":0.0243},{"id":"C04672","eta":61,"prodotti":"CASA+RCA","p":0.0243},{"id":"C02636","eta":86,"prodotti":"CASA+RCA","p":0.0242},{"id":"C04706","eta":78,"prodotti":"CASA+RCA","p":0.0242},{"id":"C01552","eta":69,"prodotti":"RCA","p":0.0242},{"id":"C03989","eta":63,"prodotti":"CASA","p":0.0242},{"id":"C04336","eta":64,"prodotti":"CASA","p":0.0242},{"id":"C04454","eta":62,"prodotti":"RCA","p":0.0242},{"id":"C03037","eta":72,"prodotti":"CASA+RCA","p":0.0241},{"id":"C05006","eta":68,"prodotti":"CASA+RCA","p":0.0241},{"id":"C02232","eta":62,"prodotti":"RCA+RISPARMIO","p":0.0241},{"id":"C02696","eta":69,"prodotti":"INFORTUNI+RISPARMIO","p":0.0241},{"id":"C02377","eta":62,"prodotti":"RCA+RISPARMIO","p":0.024},{"id":"C05014","eta":63,"prodotti":"RISPARMIO+TCM","p":0.024},{"id":"C02632","eta":79,"prodotti":"CASA+RCA","p":0.024},{"id":"C02190","eta":67,"prodotti":"RISPARMIO","p":0.0238},{"id":"C02300","eta":65,"prodotti":"RISPARMIO","p":0.0238},{"id":"C02504","eta":63,"prodotti":"CASA","p":0.0238},{"id":"C03266","eta":67,"prodotti":"RCA","p":0.0238},{"id":"C03916","eta":60,"prodotti":"RCA","p":0.0238},{"id":"C04047","eta":67,"prodotti":"RCA","p":0.0238},{"id":"C04100","eta":61,"prodotti":"RCA","p":0.0238},{"id":"C04174","eta":65,"prodotti":"RCA","p":0.0238},{"id":"C05045","eta":67,"prodotti":"RCA","p":0.0238},{"id":"C02498","eta":67,"prodotti":"RCA","p":0.0237},{"id":"C03118","eta":66,"prodotti":"RCA","p":0.0237},{"id":"C03516","eta":74,"prodotti":"INFORTUNI","p":0.0237},{"id":"C02124","eta":64,"prodotti":"CASA+RCA","p":0.0237},{"id":"C05022","eta":68,"prodotti":"INFORTUNI+RCA","p":0.0237},{"id":"C04676","eta":63,"prodotti":"CASA+INFORTUNI+RCA","p":0.0236},{"id":"C04983","eta":62,"prodotti":"CASA+INFORTUNI","p":0.0236},{"id":"C02145","eta":66,"prodotti":"CASA+RISPARMIO","p":0.0235}]}}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('dati').textContent);
+const $ = id => document.getElementById(id);
+const NOMI = {RCA:'RC auto', CASA:'Casa', INFORTUNI:'Infortuni', SALUTE:'Salute', MULTIRISCHI:'Multirischi impresa', TCM:'Temporanea caso morte', PIP:'Previdenza (PIP)', RISPARMIO:'Risparmio (premio unico)'};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = x => new Intl.NumberFormat('it-IT', {maximumFractionDigits: 0}).format(Math.round(x)) + ' €';
+const pct = (x, d = 0) => new Intl.NumberFormat('it-IT', {maximumFractionDigits: d, minimumFractionDigits: d}).format(100 * x) + '%';
+const num = (x, d = 0) => new Intl.NumberFormat('it-IT', {maximumFractionDigits: d, minimumFractionDigits: d}).format(x);
+const RIN = {}; D.rinnovo.forEach(r => { RIN[r.n] = r.rinnovo; });
+const rinnovo = n => n <= 0 ? 0 : RIN[Math.min(n, 3)];
+const P = {}; D.prodotti.forEach(p => { P[p.prodotto] = p; });
+
+/* ---------- Tab: valore del cliente ---------- */
+const stato = {RCA: true, CASA: false, INFORTUNI: false, SALUTE: false, MULTIRISCHI: false, TCM: false, PIP: false, RISPARMIO: false};
+const premi = {}; Object.keys(P).forEach(k => { premi[k] = P[k].premio_tipico; });
+$('prodlist').innerHTML = Object.keys(P).map(k => `<div class="row"><input type="checkbox" id="c-${k}" ${stato[k] ? 'checked' : ''}><label for="c-${k}">${NOMI[k]}</label><input type="number" id="p-${k}" value="${premi[k]}" step="10" aria-label="Premio ${NOMI[k]} in euro"></div>`).join('');
+
+function valore(sel, H, d) {
+  const n = sel.length, r = rinnovo(n);
+  const C = sel.reduce((s, k) => s + (k === 'RISPARMIO' ? 0 : premi[k] * P[k].provvigione), 0);
+  const cum = []; let v = 0;
+  for (let t = 0; t < H; t++) { v += C * r ** t / (1 + d) ** t; cum.push(v); }
+  return {n, r, C, V: v, cum};
+}
+function disegnaCurva(a, b, H) {
+  const s = $('curve'), W = s.clientWidth, Ht = s.clientHeight;
+  if (!W || !Ht) return;
+  const m = {l: 64, r: W < 520 ? 70 : 120, t: 16, b: 30};
+  const max = Math.max(...b.cum, ...a.cum, 1);
+  const x = i => m.l + (i / (H - 1)) * (W - m.l - m.r), y = v => Ht - m.b - v / max * (Ht - m.t - m.b);
+  const step = max > 4000 ? 1000 : max > 1500 ? 500 : max > 600 ? 200 : 100;
+  let g = '';
+  for (let v = 0; v <= max; v += step) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--soft)"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${esc(num(v))} €</text>`;
+  const every = W < 520 ? 2 : 1;
+  for (let i = 0; i < H; i += every) g += `<text x="${x(i)}" y="${Ht - 8}" text-anchor="middle">${i + 1}</text>`;
+  const line = c => c.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join('');
+  const area = line(a.cum) + `L${x(H - 1)},${y(0)}L${x(0)},${y(0)}Z`;
+  g += `<path d="${area}" fill="var(--ink)" fill-opacity=".08"/><path d="${line(a.cum)}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+  g += `<path d="${line(b.cum)}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
+  g += `<circle cx="${x(H - 1)}" cy="${y(b.V)}" r="4.5" fill="var(--acc)"/><circle cx="${x(H - 1)}" cy="${y(a.V)}" r="4" fill="var(--ink)"/>`;
+  const ya = y(a.V), yb = Math.min(y(b.V), ya - 18);
+  g += `<text x="${x(H - 1) + 10}" y="${yb + 4}" style="fill:var(--acc)">${W < 520 ? '+ prodotto' : 'Con il prodotto'}</text><text x="${x(H - 1) + 10}" y="${ya + 4}" style="fill:var(--ink)">Oggi</text>`;
+  g += `<text x="${m.l}" y="${Ht - 8}" text-anchor="end" dx="-8">anno</text>`;
+  s.innerHTML = g;
+}
+let ultimoA, ultimoB, ultimoH;
+function aggiornaValore() {
+  Object.keys(P).forEach(k => { stato[k] = $('c-' + k).checked; premi[k] = Math.max(0, +$('p-' + k).value || 0); });
+  const H = +$('anni').value, d = +$('sconto').value / 100;
+  $('anni-v').textContent = H + ' anni'; $('sconto-v').textContent = num(d * 100, 1) + '%';
+  const sel = Object.keys(P).filter(k => stato[k]);
+  const opz = Object.keys(P).filter(k => !stato[k]);
+  const ex = $('extra'), cur = ex.value;
+  ex.innerHTML = opz.map(k => `<option value="${k}">${NOMI[k]} (${eur(premi[k])})</option>`).join('');
+  if (opz.includes(cur)) ex.value = cur;
+  const a = valore(sel, H, d);
+  $('v-big').textContent = eur(a.V);
+  $('v-sub').textContent = sel.length ? `provvigioni attese in ${H} anni: è quanto perde l'agenzia se il cliente se ne va oggi` : 'Seleziona almeno una polizza';
+  $('f-provv').textContent = eur(a.C);
+  $('f-rin').textContent = sel.length ? pct(a.r, 1) : '–';
+  $('f-dur').textContent = sel.length ? num(1 / (1 - a.r), 1) + ' anni' : '–';
+  let b = a;
+  if (ex.value) {
+    const k = ex.value, sel2 = sel.concat(k);
+    b = valore(sel2, H, d);
+    if (k === 'RISPARMIO') { const up = premi[k] * P[k].provvigione; b.V += up; b.cum = b.cum.map(v => v + up); }
+    let soloProv = 0; const dC = k === 'RISPARMIO' ? 0 : premi[k] * P[k].provvigione;
+    for (let t = 0; t < H; t++) soloProv += dC * a.r ** t / (1 + d) ** t;
+    if (k === 'RISPARMIO') soloProv += premi[k] * P[k].provvigione;
+    const delta = b.V - a.V, fedelta = delta - soloProv;
+    $('add-txt').innerHTML = `Il valore sale a <b>${eur(b.V)}</b>: <span class="acc">+${eur(delta)}</span>. Di questi, ${eur(soloProv)} vengono dalle provvigioni del nuovo prodotto e ${eur(Math.max(fedelta, 0))} dal fatto che il cliente diventa più fedele (rinnovo dal ${pct(a.r, 1)} al ${pct(b.r, 1)}).` + (k === 'RISPARMIO' ? ' La polizza di risparmio paga la provvigione una sola volta, all\'ingresso.' : '');
+  } else $('add-txt').textContent = 'Il cliente ha già tutti i prodotti.';
+  ultimoA = a; ultimoB = b; ultimoH = H;
+  disegnaCurva(a, b, H);
+}
+document.getElementById('v-valore').addEventListener('input', aggiornaValore);
+const roCurva = new ResizeObserver(() => { if (ultimoA) disegnaCurva(ultimoA, ultimoB, ultimoH); });
+roCurva.observe($('curve'));
+
+/* ---------- Tab: obiettivi ---------- */
+const O = D.obiettivi;
+$('p25').value = O.premi_2025; $('ytd').value = O.premi_2026_ytd; $('dic').value = O.stima_dicembre;
+const SPINGI = ['CASA', 'INFORTUNI', 'SALUTE'];
+$('prodsel').innerHTML = SPINGI.map((k, i) => `<label><input type="radio" name="prod" value="${k}" ${i ? '' : 'checked'}>${NOMI[k]}</label>`).join('');
+$('ptip').value = P.CASA.premio_tipico;
+let ultimaLista = [];
+function aggiornaObiettivi(e) {
+  const prod = document.querySelector('input[name=prod]:checked').value;
+  if (e && e.target.name === 'prod') $('ptip').value = P[prod].premio_tipico;
+  const p25 = +$('p25').value || 0, cr = +$('cresc').value / 100, ytd = +$('ytd').value || 0, dic = +$('dic').value || 0;
+  const ptip = Math.max(1, +$('ptip').value || 1), conv = +$('conv').value / 100;
+  $('cresc-v').textContent = '+' + num(cr * 100, 1) + '%'; $('conv-v').textContent = num(conv * 100) + ' su 100';
+  const target = p25 * (1 + cr), atteso = ytd + dic, gap = Math.max(0, target - atteso);
+  const polizze = Math.ceil(gap / ptip), contatti = Math.ceil(polizze / conv);
+  if (gap > 0) { $('o-big').textContent = 'Mancano ' + eur(gap); $('o-sub').textContent = `all'obiettivo di ${eur(target)}`; }
+  else { $('o-big').textContent = 'Obiettivo raggiunto'; $('o-sub').textContent = `margine stimato di ${eur(atteso - target)} sui ${eur(target)} richiesti`; }
+  const top = Math.max(target, atteso) * 1.04, w = v => 100 * v / top;
+  $('scale').innerHTML = `<div class="seg" style="left:0;width:${w(ytd)}%;background:var(--ink);border-radius:6px 0 0 6px"></div><div class="seg" style="left:${w(ytd)}%;width:${w(dic)}%;background:var(--mute)"></div><div class="seg" style="left:${w(atteso)}%;width:${w(gap)}%;background:var(--acc)"></div><div class="tick" style="left:calc(${w(target)}% - 1px)"></div><div class="tlab" style="left:${Math.min(w(target), 88)}%">obiettivo ${esc(eur(target))}</div>`;
+  $('chain').innerHTML = gap > 0 ? `<div><b>${num(polizze)}</b><span>polizze ${esc(NOMI[prod].toLowerCase())} da ${esc(eur(ptip))}</span></div><div><b>${num(contatti)}</b><span>clienti da contattare</span></div><div><b>${num(Math.ceil(contatti / 4))}</b><span>contatti a settimana in 4 settimane</span></div>` : `<div><b>0</b><span>polizze aggiuntive necessarie</span></div><div><b>${num(Math.floor((atteso - target) / ptip))}</b><span>polizze di margine</span></div><div><b>–</b><span>la lista serve per il prossimo anno</span></div>`;
+  const L = D.liste[prod] || [];
+  ultimaLista = L;
+  const quanti = Math.min(contatti, L.length);
+  $('l-title').textContent = `Da chi partire: clienti più propensi alla polizza ${NOMI[prod].toLowerCase()}`;
+  $('l-note').textContent = gap > 0 ? (contatti > L.length ? `Servono ${num(contatti)} contatti ma l'elenco ne contiene ${L.length}: oltre a questi, il resto va cercato tra nuovi clienti o con un altro prodotto.` : `Evidenziati i primi ${num(quanti)}, quelli da contattare per primi. Solo clienti con consenso commerciale; la probabilità è quella di un acquisto spontaneo, senza contatto, e serve a ordinare l'elenco.`) : 'Solo clienti con consenso commerciale, in ordine di propensione.';
+  $('lista').innerHTML = L.map((r, i) => `<tr class="${i < quanti ? 'in' : ''}"><td class="n">${i + 1}</td><td>${esc(r.id)}</td><td class="n">${esc(r.eta)}</td><td>${esc(String(r.prodotti).split('+').map(k => NOMI[k] || k).join(', '))}</td><td class="n">${esc(pct(r.p, 1))}</td></tr>`).join('');
+}
+document.getElementById('v-obiettivi').addEventListener('input', aggiornaObiettivi);
+$('copy').addEventListener('click', () => {
+  const testo = ultimaLista.map(r => r.id).join('\n');
+  const b = $('copy');
+  Promise.resolve().then(() => navigator.clipboard.writeText(testo))
+    .then(() => { b.textContent = 'Copiati'; }, () => { b.textContent = 'Copia non riuscita'; })
+    .finally(() => setTimeout(() => { b.textContent = 'Copia i codici cliente'; }, 1800));
+});
+
+/* ---------- Schede ---------- */
+function mostra(v) {
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === v)));
+  $('v-valore').hidden = v !== 'valore'; $('v-obiettivi').hidden = v !== 'obiettivi';
+  if (v === 'valore') aggiornaValore();
+}
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => { location.hash = b.dataset.v; mostra(b.dataset.v); }));
+window.addEventListener('hashchange', () => mostra(location.hash === '#obiettivi' ? 'obiettivi' : 'valore'));
+$('extra').value = 'CASA';
+aggiornaObiettivi();
+mostra(location.hash === '#obiettivi' ? 'obiettivi' : 'valore');
+}
+</script>
+</body>
+</html>

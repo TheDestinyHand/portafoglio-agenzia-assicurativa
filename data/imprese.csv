@@ -1,0 +1,392 @@
+id_cliente,settore,dimensione,beni_assicurabili,rischio_catastrofale,multirischi_in_agenzia,catnat_in_agenzia
+C00029,Turismo e ristorazione,Micro,165000,Medio,FALSE,FALSE
+C00047,Manifattura e artigianato,Piccola,1082000,Basso,FALSE,FALSE
+C00048,Edilizia,Micro,219000,Medio,FALSE,FALSE
+C00052,Manifattura e artigianato,Micro,434000,Basso,FALSE,FALSE
+C00058,Commercio,Micro,128000,Medio,FALSE,FALSE
+C00062,Commercio,Micro,168000,Medio,TRUE,FALSE
+C00065,Turismo e ristorazione,Micro,148000,Medio,FALSE,FALSE
+C00071,Commercio,Micro,231000,Alto,FALSE,FALSE
+C00092,Manifattura e artigianato,Micro,300000,Alto,TRUE,FALSE
+C00109,Commercio,Micro,916000,Basso,TRUE,FALSE
+C00114,Turismo e ristorazione,Micro,424000,Basso,FALSE,FALSE
+C00115,Servizi,Micro,339000,Basso,FALSE,FALSE
+C00118,Manifattura e artigianato,Micro,267000,Basso,FALSE,FALSE
+C00129,Turismo e ristorazione,Micro,210000,Medio,TRUE,FALSE
+C00142,Commercio,Piccola,1907000,Basso,TRUE,FALSE
+C00156,Commercio,Piccola,4304000,Basso,TRUE,FALSE
+C00166,Commercio,Micro,347000,Basso,TRUE,TRUE
+C00169,Manifattura e artigianato,Piccola,3009000,Alto,TRUE,TRUE
+C00189,Servizi,Piccola,3261000,Basso,FALSE,FALSE
+C00197,Edilizia,Micro,188000,Basso,FALSE,FALSE
+C00200,Turismo e ristorazione,Micro,200000,Alto,FALSE,FALSE
+C00225,Commercio,Micro,183000,Alto,FALSE,FALSE
+C00226,Edilizia,Micro,317000,Basso,FALSE,FALSE
+C00240,Edilizia,Micro,207000,Basso,FALSE,FALSE
+C00262,Servizi,Micro,166000,Medio,FALSE,FALSE
+C00275,Commercio,Piccola,3195000,Medio,FALSE,FALSE
+C00290,Manifattura e artigianato,Micro,166000,Alto,TRUE,TRUE
+C00295,Commercio,Piccola,994000,Basso,TRUE,FALSE
+C00300,Servizi,Micro,170000,Medio,FALSE,FALSE
+C00304,Manifattura e artigianato,Piccola,1757000,Medio,FALSE,FALSE
+C00306,Manifattura e artigianato,Micro,254000,Basso,FALSE,FALSE
+C00318,Commercio,Micro,287000,Basso,TRUE,TRUE
+C00320,Turismo e ristorazione,Micro,216000,Medio,TRUE,TRUE
+C00332,Turismo e ristorazione,Micro,254000,Medio,FALSE,FALSE
+C00352,Manifattura e artigianato,Micro,118000,Medio,TRUE,FALSE
+C00360,Manifattura e artigianato,Micro,121000,Basso,FALSE,FALSE
+C00366,Commercio,Piccola,1414000,Alto,FALSE,FALSE
+C00374,Turismo e ristorazione,Micro,706000,Basso,FALSE,FALSE
+C00379,Servizi,Micro,132000,Basso,TRUE,FALSE
+C00387,Commercio,Micro,234000,Medio,TRUE,TRUE
+C00390,Commercio,Micro,170000,Alto,FALSE,FALSE
+C00399,Servizi,Piccola,2110000,Medio,TRUE,FALSE
+C00414,Manifattura e artigianato,Micro,791000,Alto,TRUE,FALSE
+C00443,Edilizia,Micro,137000,Basso,FALSE,FALSE
+C00444,Manifattura e artigianato,Micro,347000,Medio,FALSE,FALSE
+C00450,Edilizia,Micro,255000,Medio,FALSE,FALSE
+C00470,Servizi,Micro,207000,Medio,TRUE,TRUE
+C00475,Servizi,Micro,297000,Medio,TRUE,TRUE
+C00477,Turismo e ristorazione,Micro,203000,Alto,FALSE,FALSE
+C00505,Servizi,Piccola,1287000,Alto,FALSE,FALSE
+C00522,Manifattura e artigianato,Micro,346000,Basso,TRUE,TRUE
+C00531,Edilizia,Micro,497000,Alto,FALSE,FALSE
+C00546,Servizi,Piccola,555000,Basso,TRUE,TRUE
+C00548,Commercio,Media,10419000,Medio,TRUE,FALSE
+C00558,Servizi,Piccola,722000,Basso,TRUE,TRUE
+C00599,Servizi,Piccola,512000,Basso,FALSE,FALSE
+C00607,Servizi,Micro,51000,Medio,FALSE,FALSE
+C00611,Commercio,Micro,413000,Basso,TRUE,TRUE
+C00641,Commercio,Micro,1041000,Basso,FALSE,FALSE
+C00649,Edilizia,Micro,252000,Medio,FALSE,FALSE
+C00652,Manifattura e artigianato,Piccola,450000,Medio,TRUE,TRUE
+C00666,Manifattura e artigianato,Micro,335000,Basso,FALSE,FALSE
+C00676,Manifattura e artigianato,Piccola,651000,Basso,FALSE,FALSE
+C00681,Manifattura e artigianato,Micro,481000,Medio,FALSE,FALSE
+C00702,Turismo e ristorazione,Piccola,606000,Basso,FALSE,FALSE
+C00719,Turismo e ristorazione,Micro,248000,Medio,TRUE,FALSE
+C00739,Manifattura e artigianato,Piccola,1434000,Basso,TRUE,TRUE
+C00766,Servizi,Micro,1706000,Basso,TRUE,FALSE
+C00780,Turismo e ristorazione,Micro,264000,Basso,FALSE,FALSE
+C00787,Commercio,Micro,352000,Basso,FALSE,FALSE
+C00855,Servizi,Piccola,1648000,Basso,FALSE,FALSE
+C00869,Manifattura e artigianato,Piccola,921000,Medio,TRUE,TRUE
+C00885,Manifattura e artigianato,Piccola,801000,Medio,TRUE,FALSE
+C00889,Servizi,Media,21853000,Medio,FALSE,FALSE
+C00905,Servizi,Micro,357000,Medio,TRUE,FALSE
+C00911,Commercio,Micro,199000,Medio,FALSE,FALSE
+C00925,Manifattura e artigianato,Micro,385000,Basso,FALSE,FALSE
+C00926,Commercio,Micro,697000,Medio,TRUE,FALSE
+C00927,Turismo e ristorazione,Piccola,2287000,Basso,FALSE,FALSE
+C00928,Manifattura e artigianato,Piccola,1913000,Medio,FALSE,FALSE
+C00942,Commercio,Piccola,1238000,Alto,FALSE,FALSE
+C00975,Commercio,Micro,130000,Alto,FALSE,FALSE
+C00993,Commercio,Micro,249000,Basso,FALSE,FALSE
+C01003,Commercio,Micro,845000,Basso,TRUE,TRUE
+C01007,Servizi,Media,3076000,Basso,FALSE,FALSE
+C01011,Servizi,Piccola,2376000,Basso,TRUE,FALSE
+C01023,Servizi,Micro,173000,Medio,FALSE,FALSE
+C01045,Manifattura e artigianato,Micro,67000,Basso,FALSE,FALSE
+C01048,Servizi,Micro,121000,Medio,FALSE,FALSE
+C01064,Manifattura e artigianato,Piccola,1168000,Basso,FALSE,FALSE
+C01085,Turismo e ristorazione,Micro,652000,Alto,TRUE,FALSE
+C01086,Edilizia,Micro,436000,Alto,FALSE,FALSE
+C01151,Edilizia,Micro,411000,Basso,FALSE,FALSE
+C01180,Servizi,Piccola,2219000,Basso,FALSE,FALSE
+C01184,Commercio,Piccola,902000,Medio,TRUE,FALSE
+C01196,Turismo e ristorazione,Micro,668000,Medio,FALSE,FALSE
+C01220,Manifattura e artigianato,Micro,171000,Medio,FALSE,FALSE
+C01248,Turismo e ristorazione,Micro,109000,Medio,TRUE,TRUE
+C01249,Commercio,Micro,214000,Alto,TRUE,FALSE
+C01252,Servizi,Micro,685000,Basso,FALSE,FALSE
+C01257,Manifattura e artigianato,Piccola,260000,Medio,TRUE,FALSE
+C01288,Manifattura e artigianato,Micro,252000,Alto,TRUE,TRUE
+C01319,Manifattura e artigianato,Micro,811000,Alto,FALSE,FALSE
+C01321,Servizi,Piccola,952000,Medio,FALSE,FALSE
+C01330,Turismo e ristorazione,Micro,432000,Basso,FALSE,FALSE
+C01338,Servizi,Micro,105000,Basso,TRUE,FALSE
+C01378,Turismo e ristorazione,Micro,128000,Alto,TRUE,FALSE
+C01394,Edilizia,Micro,139000,Medio,FALSE,FALSE
+C01401,Servizi,Micro,240000,Alto,TRUE,FALSE
+C01408,Commercio,Micro,69000,Basso,FALSE,FALSE
+C01409,Commercio,Micro,117000,Alto,FALSE,FALSE
+C01421,Edilizia,Micro,263000,Medio,FALSE,FALSE
+C01423,Manifattura e artigianato,Micro,280000,Basso,FALSE,FALSE
+C01443,Servizi,Micro,280000,Basso,FALSE,FALSE
+C01462,Servizi,Piccola,1367000,Medio,TRUE,FALSE
+C01470,Commercio,Piccola,813000,Medio,FALSE,FALSE
+C01471,Commercio,Piccola,1398000,Medio,FALSE,FALSE
+C01480,Edilizia,Micro,189000,Basso,FALSE,FALSE
+C01532,Turismo e ristorazione,Micro,122000,Medio,TRUE,FALSE
+C01563,Servizi,Micro,269000,Basso,TRUE,FALSE
+C01589,Commercio,Piccola,645000,Alto,TRUE,FALSE
+C01592,Commercio,Piccola,1069000,Medio,FALSE,FALSE
+C01619,Servizi,Piccola,670000,Basso,FALSE,FALSE
+C01624,Commercio,Micro,259000,Medio,FALSE,FALSE
+C01625,Turismo e ristorazione,Micro,70000,Alto,TRUE,FALSE
+C01649,Manifattura e artigianato,Micro,450000,Alto,FALSE,FALSE
+C01670,Servizi,Micro,312000,Basso,TRUE,FALSE
+C01674,Commercio,Micro,385000,Basso,FALSE,FALSE
+C01676,Manifattura e artigianato,Piccola,3706000,Medio,FALSE,FALSE
+C01678,Edilizia,Micro,197000,Alto,TRUE,TRUE
+C01688,Servizi,Micro,267000,Medio,FALSE,FALSE
+C01693,Turismo e ristorazione,Micro,175000,Alto,FALSE,FALSE
+C01698,Servizi,Micro,322000,Medio,TRUE,FALSE
+C01728,Manifattura e artigianato,Micro,180000,Basso,TRUE,FALSE
+C01741,Commercio,Piccola,2408000,Basso,TRUE,FALSE
+C01746,Manifattura e artigianato,Micro,367000,Basso,FALSE,FALSE
+C01748,Manifattura e artigianato,Micro,232000,Alto,FALSE,FALSE
+C01768,Servizi,Micro,279000,Alto,FALSE,FALSE
+C01837,Commercio,Micro,183000,Medio,FALSE,FALSE
+C01854,Commercio,Micro,260000,Medio,FALSE,FALSE
+C01860,Manifattura e artigianato,Micro,224000,Alto,FALSE,FALSE
+C01878,Commercio,Micro,108000,Alto,FALSE,FALSE
+C01883,Turismo e ristorazione,Micro,287000,Basso,FALSE,FALSE
+C01896,Manifattura e artigianato,Piccola,704000,Basso,TRUE,FALSE
+C01903,Servizi,Piccola,1090000,Medio,FALSE,FALSE
+C01907,Manifattura e artigianato,Micro,216000,Medio,TRUE,TRUE
+C01915,Commercio,Micro,246000,Medio,FALSE,FALSE
+C01936,Turismo e ristorazione,Piccola,993000,Basso,FALSE,FALSE
+C01956,Turismo e ristorazione,Micro,195000,Alto,FALSE,FALSE
+C01958,Servizi,Micro,135000,Medio,FALSE,FALSE
+C01992,Commercio,Piccola,2321000,Medio,FALSE,FALSE
+C01995,Manifattura e artigianato,Micro,408000,Medio,FALSE,FALSE
+C02000,Edilizia,Piccola,1328000,Basso,FALSE,FALSE
+C02017,Manifattura e artigianato,Micro,256000,Medio,FALSE,FALSE
+C02022,Commercio,Micro,477000,Alto,FALSE,FALSE
+C02045,Turismo e ristorazione,Micro,314000,Alto,TRUE,FALSE
+C02057,Turismo e ristorazione,Micro,131000,Basso,TRUE,FALSE
+C02083,Commercio,Micro,280000,Basso,FALSE,FALSE
+C02084,Commercio,Micro,646000,Basso,FALSE,FALSE
+C02091,Servizi,Micro,215000,Alto,FALSE,FALSE
+C02094,Edilizia,Media,7371000,Basso,FALSE,FALSE
+C02098,Servizi,Micro,232000,Basso,TRUE,TRUE
+C02109,Manifattura e artigianato,Micro,138000,Medio,FALSE,FALSE
+C02110,Servizi,Piccola,650000,Basso,FALSE,FALSE
+C02114,Turismo e ristorazione,Piccola,1987000,Basso,FALSE,FALSE
+C02125,Turismo e ristorazione,Piccola,1998000,Medio,TRUE,TRUE
+C02126,Manifattura e artigianato,Piccola,1591000,Medio,FALSE,FALSE
+C02186,Commercio,Micro,117000,Basso,TRUE,TRUE
+C02195,Servizi,Piccola,618000,Alto,FALSE,FALSE
+C02205,Manifattura e artigianato,Micro,80000,Basso,TRUE,TRUE
+C02211,Manifattura e artigianato,Micro,336000,Alto,TRUE,TRUE
+C02242,Manifattura e artigianato,Micro,164000,Basso,FALSE,FALSE
+C02248,Turismo e ristorazione,Micro,726000,Medio,FALSE,FALSE
+C02256,Commercio,Piccola,1036000,Alto,FALSE,FALSE
+C02302,Servizi,Micro,70000,Alto,FALSE,FALSE
+C02303,Servizi,Micro,176000,Medio,TRUE,TRUE
+C02315,Manifattura e artigianato,Micro,183000,Basso,FALSE,FALSE
+C02321,Edilizia,Piccola,1633000,Basso,TRUE,TRUE
+C02324,Manifattura e artigianato,Micro,172000,Medio,FALSE,FALSE
+C02346,Commercio,Micro,281000,Medio,FALSE,FALSE
+C02352,Turismo e ristorazione,Micro,106000,Basso,TRUE,FALSE
+C02364,Edilizia,Micro,318000,Basso,FALSE,FALSE
+C02373,Edilizia,Micro,502000,Basso,TRUE,TRUE
+C02381,Servizi,Micro,304000,Basso,FALSE,FALSE
+C02382,Manifattura e artigianato,Micro,136000,Medio,FALSE,FALSE
+C02417,Edilizia,Micro,266000,Medio,FALSE,FALSE
+C02419,Turismo e ristorazione,Piccola,2176000,Alto,TRUE,FALSE
+C02449,Commercio,Micro,484000,Basso,TRUE,TRUE
+C02461,Edilizia,Micro,296000,Basso,FALSE,FALSE
+C02480,Turismo e ristorazione,Micro,196000,Alto,FALSE,FALSE
+C02486,Edilizia,Micro,541000,Medio,FALSE,FALSE
+C02495,Commercio,Piccola,1030000,Medio,TRUE,FALSE
+C02509,Turismo e ristorazione,Micro,126000,Basso,FALSE,FALSE
+C02519,Commercio,Micro,293000,Basso,FALSE,FALSE
+C02542,Commercio,Piccola,1758000,Medio,FALSE,FALSE
+C02545,Servizi,Micro,108000,Medio,FALSE,FALSE
+C02550,Turismo e ristorazione,Piccola,484000,Basso,FALSE,FALSE
+C02566,Edilizia,Piccola,1002000,Alto,FALSE,FALSE
+C02603,Commercio,Micro,336000,Alto,FALSE,FALSE
+C02617,Servizi,Micro,146000,Medio,FALSE,FALSE
+C02642,Edilizia,Piccola,466000,Basso,TRUE,FALSE
+C02677,Manifattura e artigianato,Piccola,887000,Alto,TRUE,TRUE
+C02686,Commercio,Micro,172000,Medio,FALSE,FALSE
+C02712,Turismo e ristorazione,Micro,166000,Basso,TRUE,FALSE
+C02724,Turismo e ristorazione,Piccola,1051000,Basso,TRUE,TRUE
+C02755,Manifattura e artigianato,Micro,316000,Alto,FALSE,FALSE
+C02758,Turismo e ristorazione,Piccola,740000,Basso,FALSE,FALSE
+C02764,Turismo e ristorazione,Micro,180000,Alto,FALSE,FALSE
+C02768,Turismo e ristorazione,Piccola,2485000,Basso,TRUE,TRUE
+C02790,Commercio,Micro,195000,Basso,FALSE,FALSE
+C02797,Servizi,Piccola,1325000,Basso,FALSE,FALSE
+C02881,Turismo e ristorazione,Micro,97000,Basso,TRUE,FALSE
+C02886,Turismo e ristorazione,Micro,603000,Basso,FALSE,FALSE
+C02889,Commercio,Micro,102000,Alto,TRUE,FALSE
+C02909,Commercio,Micro,125000,Medio,TRUE,TRUE
+C02911,Manifattura e artigianato,Media,1782000,Alto,TRUE,TRUE
+C02914,Commercio,Micro,166000,Basso,FALSE,FALSE
+C02917,Commercio,Micro,339000,Alto,TRUE,TRUE
+C02932,Servizi,Micro,391000,Medio,FALSE,FALSE
+C02941,Edilizia,Piccola,1334000,Medio,TRUE,TRUE
+C02955,Turismo e ristorazione,Micro,192000,Alto,FALSE,FALSE
+C02969,Commercio,Piccola,2113000,Alto,FALSE,FALSE
+C03005,Turismo e ristorazione,Micro,427000,Basso,FALSE,FALSE
+C03014,Servizi,Micro,91000,Basso,FALSE,FALSE
+C03015,Commercio,Micro,163000,Alto,FALSE,FALSE
+C03041,Manifattura e artigianato,Piccola,983000,Basso,TRUE,TRUE
+C03057,Turismo e ristorazione,Piccola,2164000,Alto,FALSE,FALSE
+C03063,Commercio,Micro,138000,Basso,FALSE,FALSE
+C03083,Manifattura e artigianato,Micro,293000,Basso,FALSE,FALSE
+C03090,Servizi,Micro,162000,Medio,FALSE,FALSE
+C03124,Manifattura e artigianato,Micro,571000,Medio,TRUE,TRUE
+C03131,Servizi,Micro,174000,Alto,FALSE,FALSE
+C03153,Servizi,Micro,212000,Basso,FALSE,FALSE
+C03164,Turismo e ristorazione,Micro,319000,Medio,FALSE,FALSE
+C03170,Commercio,Micro,416000,Medio,TRUE,FALSE
+C03177,Commercio,Piccola,1638000,Basso,TRUE,FALSE
+C03193,Commercio,Micro,645000,Alto,TRUE,TRUE
+C03220,Commercio,Micro,234000,Basso,FALSE,FALSE
+C03221,Commercio,Micro,187000,Medio,FALSE,FALSE
+C03230,Manifattura e artigianato,Micro,60000,Medio,TRUE,FALSE
+C03233,Commercio,Micro,171000,Basso,TRUE,FALSE
+C03250,Manifattura e artigianato,Piccola,1226000,Medio,TRUE,FALSE
+C03258,Servizi,Micro,234000,Basso,TRUE,TRUE
+C03277,Manifattura e artigianato,Micro,81000,Medio,FALSE,FALSE
+C03283,Manifattura e artigianato,Micro,238000,Basso,TRUE,FALSE
+C03285,Servizi,Micro,207000,Alto,FALSE,FALSE
+C03310,Manifattura e artigianato,Micro,268000,Medio,FALSE,FALSE
+C03318,Manifattura e artigianato,Media,8258000,Medio,TRUE,TRUE
+C03326,Manifattura e artigianato,Piccola,1066000,Basso,TRUE,TRUE
+C03397,Commercio,Piccola,3257000,Basso,FALSE,FALSE
+C03401,Manifattura e artigianato,Micro,302000,Basso,FALSE,FALSE
+C03402,Turismo e ristorazione,Micro,359000,Alto,TRUE,TRUE
+C03442,Turismo e ristorazione,Micro,106000,Basso,FALSE,FALSE
+C03445,Manifattura e artigianato,Micro,188000,Medio,FALSE,FALSE
+C03460,Commercio,Micro,187000,Medio,FALSE,FALSE
+C03509,Manifattura e artigianato,Micro,463000,Alto,FALSE,FALSE
+C03515,Commercio,Micro,130000,Basso,FALSE,FALSE
+C03519,Edilizia,Micro,144000,Alto,FALSE,FALSE
+C03525,Servizi,Piccola,2259000,Basso,FALSE,FALSE
+C03529,Servizi,Piccola,506000,Alto,FALSE,FALSE
+C03538,Commercio,Piccola,1652000,Medio,FALSE,FALSE
+C03584,Commercio,Piccola,640000,Basso,FALSE,FALSE
+C03588,Commercio,Micro,263000,Medio,FALSE,FALSE
+C03599,Manifattura e artigianato,Micro,225000,Alto,FALSE,FALSE
+C03609,Manifattura e artigianato,Piccola,871000,Medio,FALSE,FALSE
+C03616,Servizi,Micro,265000,Basso,FALSE,FALSE
+C03625,Commercio,Micro,136000,Basso,TRUE,FALSE
+C03654,Commercio,Micro,324000,Alto,FALSE,FALSE
+C03667,Turismo e ristorazione,Micro,616000,Medio,FALSE,FALSE
+C03676,Commercio,Micro,213000,Medio,TRUE,TRUE
+C03680,Turismo e ristorazione,Micro,422000,Alto,FALSE,FALSE
+C03706,Manifattura e artigianato,Piccola,578000,Alto,FALSE,FALSE
+C03716,Turismo e ristorazione,Piccola,385000,Alto,TRUE,TRUE
+C03721,Servizi,Piccola,733000,Alto,TRUE,FALSE
+C03723,Edilizia,Micro,392000,Medio,TRUE,TRUE
+C03727,Commercio,Micro,398000,Alto,FALSE,FALSE
+C03743,Servizi,Micro,86000,Basso,FALSE,FALSE
+C03758,Turismo e ristorazione,Micro,264000,Basso,FALSE,FALSE
+C03775,Manifattura e artigianato,Micro,224000,Basso,FALSE,FALSE
+C03776,Edilizia,Micro,103000,Basso,TRUE,FALSE
+C03783,Manifattura e artigianato,Micro,335000,Medio,TRUE,FALSE
+C03784,Servizi,Micro,197000,Medio,FALSE,FALSE
+C03804,Commercio,Micro,226000,Basso,FALSE,FALSE
+C03823,Edilizia,Micro,66000,Basso,FALSE,FALSE
+C03842,Servizi,Micro,458000,Alto,FALSE,FALSE
+C03845,Servizi,Micro,342000,Basso,FALSE,FALSE
+C03852,Manifattura e artigianato,Micro,293000,Basso,TRUE,FALSE
+C03854,Commercio,Media,4753000,Basso,FALSE,FALSE
+C03864,Turismo e ristorazione,Piccola,944000,Medio,FALSE,FALSE
+C03869,Manifattura e artigianato,Micro,287000,Medio,FALSE,FALSE
+C03886,Turismo e ristorazione,Micro,173000,Basso,TRUE,FALSE
+C03903,Edilizia,Micro,346000,Basso,FALSE,FALSE
+C03905,Turismo e ristorazione,Micro,432000,Medio,TRUE,TRUE
+C03909,Turismo e ristorazione,Micro,581000,Basso,FALSE,FALSE
+C03934,Manifattura e artigianato,Micro,159000,Medio,TRUE,TRUE
+C03938,Servizi,Micro,247000,Medio,TRUE,TRUE
+C03971,Commercio,Media,6517000,Basso,TRUE,FALSE
+C03975,Servizi,Piccola,690000,Basso,FALSE,FALSE
+C03976,Servizi,Micro,353000,Alto,FALSE,FALSE
+C04008,Manifattura e artigianato,Micro,299000,Alto,FALSE,FALSE
+C04031,Manifattura e artigianato,Micro,149000,Alto,TRUE,TRUE
+C04034,Servizi,Micro,154000,Medio,FALSE,FALSE
+C04037,Manifattura e artigianato,Media,7967000,Basso,FALSE,FALSE
+C04062,Edilizia,Piccola,1688000,Basso,TRUE,TRUE
+C04084,Edilizia,Micro,584000,Alto,FALSE,FALSE
+C04089,Servizi,Micro,259000,Medio,FALSE,FALSE
+C04098,Edilizia,Piccola,846000,Medio,FALSE,FALSE
+C04102,Manifattura e artigianato,Micro,294000,Medio,TRUE,FALSE
+C04107,Servizi,Piccola,2291000,Medio,TRUE,FALSE
+C04143,Commercio,Media,5495000,Basso,FALSE,FALSE
+C04154,Edilizia,Micro,171000,Basso,TRUE,FALSE
+C04173,Manifattura e artigianato,Micro,342000,Basso,TRUE,FALSE
+C04178,Servizi,Micro,485000,Basso,FALSE,FALSE
+C04186,Servizi,Micro,185000,Medio,FALSE,FALSE
+C04193,Servizi,Micro,322000,Basso,TRUE,TRUE
+C04202,Servizi,Piccola,629000,Medio,FALSE,FALSE
+C04206,Servizi,Micro,172000,Medio,FALSE,FALSE
+C04212,Servizi,Piccola,1987000,Alto,FALSE,FALSE
+C04220,Servizi,Media,5790000,Alto,TRUE,TRUE
+C04230,Manifattura e artigianato,Micro,239000,Alto,FALSE,FALSE
+C04236,Servizi,Micro,321000,Alto,FALSE,FALSE
+C04255,Commercio,Micro,109000,Medio,FALSE,FALSE
+C04275,Commercio,Piccola,493000,Medio,TRUE,TRUE
+C04300,Edilizia,Micro,269000,Basso,TRUE,FALSE
+C04306,Manifattura e artigianato,Piccola,2459000,Medio,TRUE,FALSE
+C04313,Servizi,Micro,215000,Alto,FALSE,FALSE
+C04317,Commercio,Piccola,976000,Alto,FALSE,FALSE
+C04318,Servizi,Piccola,405000,Basso,FALSE,FALSE
+C04343,Commercio,Media,2255000,Alto,FALSE,FALSE
+C04385,Turismo e ristorazione,Piccola,1019000,Basso,TRUE,FALSE
+C04422,Manifattura e artigianato,Piccola,410000,Alto,FALSE,FALSE
+C04425,Servizi,Micro,218000,Alto,FALSE,FALSE
+C04432,Commercio,Piccola,3500000,Medio,FALSE,FALSE
+C04464,Commercio,Micro,226000,Basso,FALSE,FALSE
+C04465,Edilizia,Micro,406000,Medio,FALSE,FALSE
+C04484,Commercio,Piccola,670000,Alto,FALSE,FALSE
+C04492,Commercio,Piccola,372000,Basso,FALSE,FALSE
+C04505,Turismo e ristorazione,Micro,730000,Basso,TRUE,TRUE
+C04528,Turismo e ristorazione,Piccola,2638000,Medio,FALSE,FALSE
+C04534,Edilizia,Micro,486000,Alto,TRUE,FALSE
+C04558,Edilizia,Micro,138000,Basso,TRUE,TRUE
+C04566,Manifattura e artigianato,Micro,343000,Medio,FALSE,FALSE
+C04571,Turismo e ristorazione,Micro,158000,Alto,FALSE,FALSE
+C04572,Servizi,Micro,343000,Basso,TRUE,TRUE
+C04597,Commercio,Micro,272000,Medio,FALSE,FALSE
+C04622,Edilizia,Micro,99000,Medio,FALSE,FALSE
+C04658,Turismo e ristorazione,Micro,157000,Basso,FALSE,FALSE
+C04680,Manifattura e artigianato,Micro,40000,Alto,FALSE,FALSE
+C04688,Commercio,Micro,422000,Basso,TRUE,TRUE
+C04692,Edilizia,Piccola,1346000,Basso,TRUE,TRUE
+C04704,Servizi,Piccola,1998000,Basso,FALSE,FALSE
+C04721,Manifattura e artigianato,Micro,178000,Medio,FALSE,FALSE
+C04733,Turismo e ristorazione,Media,12359000,Medio,FALSE,FALSE
+C04740,Commercio,Piccola,3337000,Medio,TRUE,TRUE
+C04773,Commercio,Micro,241000,Basso,FALSE,FALSE
+C04790,Manifattura e artigianato,Micro,397000,Basso,FALSE,FALSE
+C04805,Manifattura e artigianato,Micro,246000,Alto,FALSE,FALSE
+C04813,Manifattura e artigianato,Piccola,2623000,Alto,FALSE,FALSE
+C04817,Manifattura e artigianato,Micro,163000,Alto,FALSE,FALSE
+C04843,Turismo e ristorazione,Media,3777000,Basso,FALSE,FALSE
+C04851,Commercio,Micro,112000,Basso,FALSE,FALSE
+C04878,Commercio,Micro,319000,Basso,FALSE,FALSE
+C04888,Commercio,Micro,283000,Alto,TRUE,FALSE
+C04902,Commercio,Piccola,1049000,Basso,FALSE,FALSE
+C04921,Commercio,Micro,101000,Basso,FALSE,FALSE
+C04927,Servizi,Micro,289000,Medio,TRUE,TRUE
+C04934,Manifattura e artigianato,Micro,192000,Basso,FALSE,FALSE
+C04939,Edilizia,Micro,480000,Basso,TRUE,FALSE
+C04955,Manifattura e artigianato,Micro,297000,Medio,FALSE,FALSE
+C04967,Manifattura e artigianato,Micro,175000,Basso,FALSE,FALSE
+C04978,Manifattura e artigianato,Micro,135000,Basso,TRUE,TRUE
+C04980,Commercio,Micro,386000,Medio,TRUE,FALSE
+C04997,Commercio,Micro,153000,Medio,FALSE,FALSE
+C05031,Commercio,Micro,321000,Medio,FALSE,FALSE
+C05041,Manifattura e artigianato,Piccola,1069000,Basso,FALSE,FALSE
+C05042,Manifattura e artigianato,Piccola,938000,Medio,FALSE,FALSE
+C05044,Manifattura e artigianato,Media,6791000,Basso,FALSE,FALSE
+C05047,Servizi,Micro,297000,Medio,FALSE,FALSE
+C05048,Manifattura e artigianato,Micro,174000,Basso,FALSE,FALSE
+C05056,Manifattura e artigianato,Micro,355000,Medio,TRUE,FALSE
+C05061,Turismo e ristorazione,Micro,296000,Medio,FALSE,FALSE
+C05065,Manifattura e artigianato,Micro,551000,Medio,FALSE,FALSE
+C05067,Manifattura e artigianato,Micro,105000,Basso,TRUE,FALSE
+C05082,Commercio,Micro,125000,Medio,TRUE,FALSE
+C05083,Commercio,Piccola,1167000,Medio,TRUE,FALSE
+C05113,Commercio,Piccola,1323000,Basso,FALSE,FALSE
+C05127,Manifattura e artigianato,Piccola,2110000,Medio,TRUE,TRUE
+C05130,Commercio,Micro,198000,Basso,FALSE,FALSE
+C05141,Servizi,Media,4282000,Medio,FALSE,FALSE
+C05180,Manifattura e artigianato,Micro,616000,Medio,TRUE,FALSE
+C05198,Servizi,Micro,188000,Basso,TRUE,TRUE

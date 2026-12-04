@@ -1,0 +1,124 @@
+priorita,id_cliente,stato,settore,dimensione,rischio_catastrofale,beni_assicurabili,premio_stimato,provvigione_stimata
+1,C00548,Multirischi senza CatNat,Commercio,Media,Medio,10419000,8340,1251
+2,C02419,Multirischi senza CatNat,Turismo e ristorazione,Piccola,Alto,2176000,3480,522
+3,C03971,Multirischi senza CatNat,Commercio,Media,Basso,6517000,2610,391.5
+4,C04306,Multirischi senza CatNat,Manifattura e artigianato,Piccola,Medio,2459000,1970,295.5
+5,C04107,Multirischi senza CatNat,Servizi,Piccola,Medio,2291000,1830,274.5
+6,C00156,Multirischi senza CatNat,Commercio,Piccola,Basso,4304000,1720,258
+7,C00399,Multirischi senza CatNat,Servizi,Piccola,Medio,2110000,1690,253.5
+8,C00414,Multirischi senza CatNat,Manifattura e artigianato,Micro,Alto,791000,1270,190.5
+9,C03721,Multirischi senza CatNat,Servizi,Piccola,Alto,733000,1170,175.5
+10,C01462,Multirischi senza CatNat,Servizi,Piccola,Medio,1367000,1090,163.5
+11,C01085,Multirischi senza CatNat,Turismo e ristorazione,Micro,Alto,652000,1040,156
+12,C01589,Multirischi senza CatNat,Commercio,Piccola,Alto,645000,1030,154.5
+13,C03250,Multirischi senza CatNat,Manifattura e artigianato,Piccola,Medio,1226000,980,147
+14,C01741,Multirischi senza CatNat,Commercio,Piccola,Basso,2408000,960,144
+15,C01011,Multirischi senza CatNat,Servizi,Piccola,Basso,2376000,950,142.5
+16,C05083,Multirischi senza CatNat,Commercio,Piccola,Medio,1167000,930,139.5
+17,C02495,Multirischi senza CatNat,Commercio,Piccola,Medio,1030000,820,123
+18,C04534,Multirischi senza CatNat,Edilizia,Micro,Alto,486000,780,117
+19,C00142,Multirischi senza CatNat,Commercio,Piccola,Basso,1907000,760,114
+20,C01184,Multirischi senza CatNat,Commercio,Piccola,Medio,902000,720,108
+21,C00766,Multirischi senza CatNat,Servizi,Micro,Basso,1706000,680,102
+22,C03177,Multirischi senza CatNat,Commercio,Piccola,Basso,1638000,660,99
+23,C00885,Multirischi senza CatNat,Manifattura e artigianato,Piccola,Medio,801000,640,96
+24,C00926,Multirischi senza CatNat,Commercio,Micro,Medio,697000,560,84
+25,C02045,Multirischi senza CatNat,Turismo e ristorazione,Micro,Alto,314000,500,75
+26,C05180,Multirischi senza CatNat,Manifattura e artigianato,Micro,Medio,616000,490,73.5
+27,C00092,Multirischi senza CatNat,Manifattura e artigianato,Micro,Alto,300000,480,72
+28,C04888,Multirischi senza CatNat,Commercio,Micro,Alto,283000,450,67.5
+29,C04385,Multirischi senza CatNat,Turismo e ristorazione,Piccola,Basso,1019000,410,61.5
+30,C00295,Multirischi senza CatNat,Commercio,Piccola,Basso,994000,400,60
+31,C01401,Multirischi senza CatNat,Servizi,Micro,Alto,240000,380,57
+32,C00109,Multirischi senza CatNat,Commercio,Micro,Basso,916000,370,55.5
+33,C01249,Multirischi senza CatNat,Commercio,Micro,Alto,214000,340,51
+34,C03170,Multirischi senza CatNat,Commercio,Micro,Medio,416000,330,49.5
+35,C04980,Multirischi senza CatNat,Commercio,Micro,Medio,386000,310,46.5
+36,C00905,Multirischi senza CatNat,Servizi,Micro,Medio,357000,290,43.5
+37,C01896,Multirischi senza CatNat,Manifattura e artigianato,Piccola,Basso,704000,280,42
+38,C05056,Multirischi senza CatNat,Manifattura e artigianato,Micro,Medio,355000,280,42
+39,C03783,Multirischi senza CatNat,Manifattura e artigianato,Micro,Medio,335000,270,40.5
+40,C01698,Multirischi senza CatNat,Servizi,Micro,Medio,322000,260,39
+41,C04102,Multirischi senza CatNat,Manifattura e artigianato,Micro,Medio,294000,240,36
+42,C01257,Multirischi senza CatNat,Manifattura e artigianato,Piccola,Medio,260000,210,31.5
+43,C00719,Multirischi senza CatNat,Turismo e ristorazione,Micro,Medio,248000,200,30
+44,C01378,Multirischi senza CatNat,Turismo e ristorazione,Micro,Alto,128000,200,30
+45,C02642,Multirischi senza CatNat,Edilizia,Piccola,Basso,466000,190,28.5
+46,C04939,Multirischi senza CatNat,Edilizia,Micro,Basso,480000,190,28.5
+47,C00129,Multirischi senza CatNat,Turismo e ristorazione,Micro,Medio,210000,170,25.5
+48,C02889,Multirischi senza CatNat,Commercio,Micro,Alto,102000,160,24
+49,C04173,Multirischi senza CatNat,Manifattura e artigianato,Micro,Basso,342000,140,21
+50,C00062,Multirischi senza CatNat,Commercio,Micro,Medio,168000,130,19.5
+51,C01670,Multirischi senza CatNat,Servizi,Micro,Basso,312000,120,18
+52,C03852,Multirischi senza CatNat,Manifattura e artigianato,Micro,Basso,293000,120,18
+53,C01563,Multirischi senza CatNat,Servizi,Micro,Basso,269000,110,16.5
+54,C01625,Multirischi senza CatNat,Turismo e ristorazione,Micro,Alto,70000,110,16.5
+55,C04300,Multirischi senza CatNat,Edilizia,Micro,Basso,269000,110,16.5
+56,C01532,Multirischi senza CatNat,Turismo e ristorazione,Micro,Medio,122000,100,15
+57,C03283,Multirischi senza CatNat,Manifattura e artigianato,Micro,Basso,238000,100,15
+58,C05082,Multirischi senza CatNat,Commercio,Micro,Medio,125000,100,15
+59,C00352,Multirischi senza CatNat,Manifattura e artigianato,Micro,Medio,118000,90,13.5
+60,C01728,Multirischi senza CatNat,Manifattura e artigianato,Micro,Basso,180000,70,10.5
+61,C02712,Multirischi senza CatNat,Turismo e ristorazione,Micro,Basso,166000,70,10.5
+62,C03233,Multirischi senza CatNat,Commercio,Micro,Basso,171000,70,10.5
+63,C03886,Multirischi senza CatNat,Turismo e ristorazione,Micro,Basso,173000,70,10.5
+64,C04154,Multirischi senza CatNat,Edilizia,Micro,Basso,171000,70,10.5
+65,C00379,Multirischi senza CatNat,Servizi,Micro,Basso,132000,50,7.5
+66,C02057,Multirischi senza CatNat,Turismo e ristorazione,Micro,Basso,131000,50,7.5
+67,C03230,Multirischi senza CatNat,Manifattura e artigianato,Micro,Medio,60000,50,7.5
+68,C03625,Multirischi senza CatNat,Commercio,Micro,Basso,136000,50,7.5
+69,C01338,Multirischi senza CatNat,Servizi,Micro,Basso,105000,40,6
+70,C02352,Multirischi senza CatNat,Turismo e ristorazione,Micro,Basso,106000,40,6
+71,C02881,Multirischi senza CatNat,Turismo e ristorazione,Micro,Basso,97000,40,6
+72,C03776,Multirischi senza CatNat,Edilizia,Micro,Basso,103000,40,6
+73,C05067,Multirischi senza CatNat,Manifattura e artigianato,Micro,Basso,105000,40,6
+74,C04813,Nessuna polizza beni in agenzia,Manifattura e artigianato,Piccola,Alto,2623000,4200,630
+75,C04212,Nessuna polizza beni in agenzia,Servizi,Piccola,Alto,1987000,3180,477
+76,C01676,Nessuna polizza beni in agenzia,Manifattura e artigianato,Piccola,Medio,3706000,2960,444
+77,C04432,Nessuna polizza beni in agenzia,Commercio,Piccola,Medio,3500000,2800,420
+78,C02256,Nessuna polizza beni in agenzia,Commercio,Piccola,Alto,1036000,1660,249
+79,C04317,Nessuna polizza beni in agenzia,Commercio,Piccola,Alto,976000,1560,234
+80,C00304,Nessuna polizza beni in agenzia,Manifattura e artigianato,Piccola,Medio,1757000,1410,211.5
+81,C01007,Nessuna polizza beni in agenzia,Servizi,Media,Basso,3076000,1230,184.5
+82,C04484,Nessuna polizza beni in agenzia,Commercio,Piccola,Alto,670000,1070,160.5
+83,C02114,Nessuna polizza beni in agenzia,Turismo e ristorazione,Piccola,Basso,1987000,790,118.5
+84,C01649,Nessuna polizza beni in agenzia,Manifattura e artigianato,Micro,Alto,450000,720,108
+85,C00855,Nessuna polizza beni in agenzia,Servizi,Piccola,Basso,1648000,660,99
+86,C00071,Nessuna polizza beni in agenzia,Commercio,Micro,Alto,231000,370,55.5
+87,C01995,Nessuna polizza beni in agenzia,Manifattura e artigianato,Micro,Medio,408000,330,49.5
+88,C00477,Nessuna polizza beni in agenzia,Turismo e ristorazione,Micro,Alto,203000,320,48
+89,C01956,Nessuna polizza beni in agenzia,Turismo e ristorazione,Micro,Alto,195000,310,46.5
+90,C00444,Nessuna polizza beni in agenzia,Manifattura e artigianato,Micro,Medio,347000,280,42
+91,C03131,Nessuna polizza beni in agenzia,Servizi,Micro,Alto,174000,280,42
+92,C01252,Nessuna polizza beni in agenzia,Servizi,Micro,Basso,685000,270,40.5
+93,C01619,Nessuna polizza beni in agenzia,Servizi,Piccola,Basso,670000,270,40.5
+94,C00676,Nessuna polizza beni in agenzia,Manifattura e artigianato,Piccola,Basso,651000,260,39
+95,C03584,Nessuna polizza beni in agenzia,Commercio,Piccola,Basso,640000,260,39
+96,C05047,Nessuna polizza beni in agenzia,Servizi,Micro,Medio,297000,240,36
+97,C03519,Nessuna polizza beni in agenzia,Edilizia,Micro,Alto,144000,230,34.5
+98,C01688,Nessuna polizza beni in agenzia,Servizi,Micro,Medio,267000,210,31.5
+99,C00332,Nessuna polizza beni in agenzia,Turismo e ristorazione,Micro,Medio,254000,200,30
+100,C00649,Nessuna polizza beni in agenzia,Edilizia,Micro,Medio,252000,200,30
+101,C01409,Nessuna polizza beni in agenzia,Commercio,Micro,Alto,117000,190,28.5
+102,C04178,Nessuna polizza beni in agenzia,Servizi,Micro,Basso,485000,190,28.5
+103,C00052,Nessuna polizza beni in agenzia,Manifattura e artigianato,Micro,Basso,434000,170,25.5
+104,C00114,Nessuna polizza beni in agenzia,Turismo e ristorazione,Micro,Basso,424000,170,25.5
+105,C04318,Nessuna polizza beni in agenzia,Servizi,Piccola,Basso,405000,160,24
+106,C03221,Nessuna polizza beni in agenzia,Commercio,Micro,Medio,187000,150,22.5
+107,C03445,Nessuna polizza beni in agenzia,Manifattura e artigianato,Micro,Medio,188000,150,22.5
+108,C04186,Nessuna polizza beni in agenzia,Servizi,Micro,Medio,185000,150,22.5
+109,C02686,Nessuna polizza beni in agenzia,Commercio,Micro,Medio,172000,140,21
+110,C03845,Nessuna polizza beni in agenzia,Servizi,Micro,Basso,342000,140,21
+111,C03903,Nessuna polizza beni in agenzia,Edilizia,Micro,Basso,346000,140,21
+112,C00666,Nessuna polizza beni in agenzia,Manifattura e artigianato,Micro,Basso,335000,130,19.5
+113,C02364,Nessuna polizza beni in agenzia,Edilizia,Micro,Basso,318000,130,19.5
+114,C01958,Nessuna polizza beni in agenzia,Servizi,Micro,Medio,135000,110,16.5
+115,C02382,Nessuna polizza beni in agenzia,Manifattura e artigianato,Micro,Medio,136000,110,16.5
+116,C02545,Nessuna polizza beni in agenzia,Servizi,Micro,Medio,108000,90,13.5
+117,C00197,Nessuna polizza beni in agenzia,Edilizia,Micro,Basso,188000,80,12
+118,C03063,Nessuna polizza beni in agenzia,Commercio,Micro,Basso,138000,60,9
+119,C00360,Nessuna polizza beni in agenzia,Manifattura e artigianato,Micro,Basso,121000,50,7.5
+120,C03014,Nessuna polizza beni in agenzia,Servizi,Micro,Basso,91000,40,6
+121,C04921,Nessuna polizza beni in agenzia,Commercio,Micro,Basso,101000,40,6
+122,C01408,Nessuna polizza beni in agenzia,Commercio,Micro,Basso,69000,30,4.5
+123,C03823,Nessuna polizza beni in agenzia,Edilizia,Micro,Basso,66000,30,4.5

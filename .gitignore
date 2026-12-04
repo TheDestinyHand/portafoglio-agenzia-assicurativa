@@ -1,0 +1,20 @@
+# R
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+
+# Quarto: file temporanei del rendering
+/.quarto/
+report/.quarto/
+report/analisi_portafoglio_files/
+report/*_cache/
+
+# File per Power BI: si rigenerano con Rscript R/03_esporta_powerbi.R
+powerbi/*
+!powerbi/.gitkeep
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini

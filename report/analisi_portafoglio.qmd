@@ -1,0 +1,859 @@
+---
+title: "Analisi del portafoglio di un'agenzia assicurativa"
+subtitle: "Fidelizzazione, cross-selling, obiettivi e redditività tecnica — esempio su dati simulati"
+author: "Dino"
+date: "2026-12-03"
+lang: it
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    toc-title: "Indice"
+    toc-location: left
+    number-sections: true
+    code-fold: true
+    code-summary: "Mostra il codice R"
+    code-tools: true
+    embed-resources: true
+    theme: cosmo
+    fig-width: 8.5
+    fig-height: 4.6
+    fig-dpi: 150
+    df-print: kable
+execute:
+  warning: false
+  message: false
+---
+
+```{r setup}
+#| include: false
+source("../R/funzioni.R")
+suppressPackageStartupMessages({ library(survival); library(pROC); library(forcats) })
+d <- carica_dati("../data")
+dir.create("../output", showWarnings = FALSE)
+set.seed(1)
+
+pol_att  <- d$polizze |> filter(is.na(data_fine))
+cli_att  <- d$clienti |> semi_join(pol_att, by = "id_cliente")
+premi_danni_port <- sum(pol_att$premio[pol_att$prodotto %in% DANNI])
+riserve_risp     <- sum(pol_att$premio[pol_att$prodotto == "RISPARMIO"])
+fmt  <- function(x, d = 0) format(round(x, d), big.mark = ".", decimal.mark = ",", nsmall = d)
+fmtp <- function(x, d = 1) paste0(fmt(100 * x, d), "%")
+```
+
+::: {.callout-note}
+## Nota sui dati
+**Tutti i dati di questo report sono simulati.** Ho costruito un portafoglio fittizio di
+`r fmt(nrow(d$clienti))` clienti entrati in agenzia tra il 2012 e il 2026, con polizze, rate di
+premio, rinnovi e sinistri generati da meccanismi realistici (script `R/01_simula_dati.R`).
+Aliquote di provvigione, tariffe e obiettivi sono ipotetici. Lo scopo è mostrare **che tipo di
+analisi si possono fare sui dati di un'agenzia** e come trasformarle in azioni concrete. Con le
+estrazioni reali del gestionale lo stesso codice si adatta con poche modifiche.
+
+Data di riferimento dell'estrazione: **30 novembre 2026**.
+:::
+
+# In sintesi
+
+```{r sintesi}
+#| include: false
+# questi numeri vengono calcolati nelle sezioni seguenti; qui li anticipo
+ret <- d$rinnovi |> mutate(anno = as.integer(format(data_rinnovo, "%Y"))) |>
+  group_by(anno) |> summarise(ret = 1 - mean(abbandono))
+r_mono  <- d$rinnovi |> filter(data_rinnovo > as.Date("2021-11-30")) |>
+  group_by(multi = n_prod >= 2) |> summarise(r = 1 - mean(abbandono))
+```
+
+- Il portafoglio conta **`r fmt(nrow(cli_att))` clienti attivi** e **`r fmt(nrow(pol_att))` polizze in
+  vigore**, con `r fmt(premi_danni_port / 1e3)` mila euro di premi danni annui. Il
+  `r fmtp(mean(table(pol_att$id_cliente) == 1), 0)` dei clienti ha **una sola polizza**, quasi sempre
+  l'RC auto.
+- La **fidelizzazione** è scesa nel 2024 (`r fmtp(ret$ret[ret$anno == 2024])`) in corrispondenza degli
+  aumenti di tariffa RCA, ed è risalita nel 2026 (`r fmtp(ret$ret[ret$anno == 2026])`). I clienti con un
+  solo prodotto rinnovano nel `r fmtp(r_mono$r[!r_mono$multi])` dei casi, quelli con due o più nel
+  `r fmtp(r_mono$r[r_mono$multi])`.
+- Un modello di previsione individua i clienti in scadenza a **dicembre e gennaio** con il rischio di
+  abbandono più alto: la [lista di chiamate](#lista-chiamate) li ordina per **provvigioni a rischio**.
+- Per ogni cliente con consenso commerciale il modello di [cross-selling](#cross-selling) suggerisce il
+  **prodotto da proporre** con il maggior valore atteso.
+- Tre analisi operative: le **imprese senza polizza catastrofale** ([qui](#catnat)), le **polizze
+  vita in scadenza** nei prossimi 12 mesi ([qui](#vita-scadenze)) e una stima di quando **gli sconti
+  al rinnovo** convengono ([qui](#sconti)).
+- La [redditività tecnica](#sinistri) è buona, ma su un portafoglio di queste dimensioni il rapporto
+  sinistri/premi di un singolo anno dipende molto da pochi sinistri gravi.
+
+# Fotografia del portafoglio
+
+```{r kpi-box}
+#| echo: false
+#| results: asis
+box <- tibble(
+  Indicatore = c("Clienti attivi", "Polizze in vigore", "Polizze per cliente",
+                 "Premi danni annui in portafoglio", "Capitale in polizze di risparmio",
+                 "Clienti con consenso commerciale"),
+  Valore = c(fmt(nrow(cli_att)), fmt(nrow(pol_att)), fmt(nrow(pol_att) / nrow(cli_att), 2),
+             paste(fmt(premi_danni_port), "€"), paste(fmt(riserve_risp), "€"),
+             fmtp(mean(cli_att$consenso_mkt), 0)))
+knitr::kable(box, align = c("l", "r"))
+```
+
+```{r composizione}
+#| fig-height: 4
+#| fig-cap: "Polizze in vigore per prodotto e numero di prodotti per cliente."
+library(patchwork)
+g1 <- pol_att |> count(prodotto) |>
+  mutate(prodotto = fct_reorder(prodotto, n)) |>
+  ggplot(aes(n, prodotto)) +
+  geom_col(fill = COL[["blu"]], width = 0.7) +
+  geom_text(aes(label = n), hjust = -0.2, size = 3.3, colour = "#444444") +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.12))) +
+  labs(title = "Polizze in vigore", x = NULL, y = NULL) + tema()
+g2 <- pol_att |> distinct(id_cliente, prodotto) |> count(id_cliente, name = "n_prod") |>
+  mutate(n_prod = factor(pmin(n_prod, 4), 1:4, c("1", "2", "3", "4+"))) |> count(n_prod) |>
+  mutate(q = n / sum(n)) |>
+  ggplot(aes(n_prod, q)) +
+  geom_col(fill = COL[["blu"]], width = 0.65) +
+  geom_text(aes(label = perc(q)), vjust = -0.4, size = 3.3, colour = "#444444") +
+  scale_y_continuous(labels = perc, expand = expansion(mult = c(0, 0.12))) +
+  labs(title = "Prodotti per cliente", x = "Numero di prodotti", y = "Quota dei clienti") + tema()
+g1 + g2 + plot_layout(widths = c(1.2, 1))
+```
+
+**Penetrazione incrociata.** La tabella si legge per righe: tra i clienti che hanno il prodotto
+della riga, quale quota ha anche il prodotto della colonna. Le caselle chiare nella riga RCA sono i
+margini di cross-selling più grandi, perché l'RCA è il prodotto con più clienti.
+
+```{r penetrazione}
+#| fig-height: 4.6
+#| fig-cap: "Quota di clienti con il prodotto in colonna, tra quelli che hanno il prodotto in riga."
+possesso <- pol_att |> distinct(id_cliente, prodotto)
+pen <- possesso |> rename(A = prodotto) |>
+  inner_join(possesso |> rename(B = prodotto), by = "id_cliente", relationship = "many-to-many") |>
+  count(A, B) |>
+  left_join(possesso |> count(prodotto, name = "nA"), by = c("A" = "prodotto")) |>
+  mutate(q = n / nA)
+ordine <- possesso |> count(prodotto, sort = TRUE) |> pull(prodotto)
+pen |> filter(A != B) |>
+  mutate(A = factor(A, rev(ordine)), B = factor(B, ordine)) |>
+  ggplot(aes(B, A, fill = q)) +
+  geom_tile(colour = "white", linewidth = 1.2) +
+  geom_text(aes(label = perc(q), colour = q > 0.3), size = 3.2) +
+  scale_colour_manual(values = c(`TRUE` = "white", `FALSE` = "#333333"), guide = "none") +
+  scale_fill_gradient(low = "#eaf2fc", high = "#0d4f9e", labels = perc) +
+  labs(x = "ha anche…", y = "Clienti con…", fill = NULL) +
+  tema() + theme(panel.grid = element_blank(), legend.position = "none")
+```
+
+# Andamento e obiettivi 2026
+
+## Premi
+
+```{r premi-anno}
+#| fig-cap: "Premi contabilizzati per anno. Il 2026 è aggiornato al 30 novembre."
+premi_anno <- d$titoli |>
+  mutate(anno = as.integer(format(inizio_periodo, "%Y")),
+         gruppo = case_when(prodotto == "RCA" ~ "RC auto",
+                            prodotto %in% DANNI ~ "Altri danni",
+                            prodotto == "RISPARMIO" ~ "Vita premi unici",
+                            TRUE ~ "Vita premi annui")) |>
+  filter(anno >= 2016) |>
+  group_by(anno, gruppo) |> summarise(premi = sum(premio), .groups = "drop")
+
+premi_anno |> filter(gruppo != "Vita premi unici") |>
+  mutate(gruppo = factor(gruppo, c("RC auto", "Altri danni", "Vita premi annui"))) |>
+  ggplot(aes(anno, premi, colour = gruppo)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2.4, shape = 21, fill = "white", stroke = 1.2) +
+  scale_colour_manual(values = unname(COL[c("blu", "arancio", "verde")])) +
+  scale_y_continuous(labels = euro_k, limits = c(0, NA)) +
+  scale_x_continuous(breaks = 2016:2026) +
+  labs(x = NULL, y = NULL) + tema()
+```
+
+L'RC auto resta la voce principale, ma gli **altri rami danni crescono più rapidamente**: sono il
+terreno naturale del cross-selling. I premi unici del ramo vita, esclusi dal grafico perché su una
+scala diversa, oscillano molto da un anno all'altro perché dipendono da pochi contratti importanti.
+
+## Fidelizzazione
+
+```{r retention}
+#| fig-height: 4.2
+#| fig-cap: "Quota di clienti che rinnovano all'anniversario e aumento medio di premio proposto."
+ret_anno <- d$rinnovi |>
+  mutate(anno = as.integer(format(data_rinnovo, "%Y"))) |>
+  filter(anno >= 2016) |>
+  group_by(anno) |>
+  summarise(fidelizzazione = 1 - mean(abbandono), aumento = mean(aumento_pct) / 100, n = n())
+
+g_ret <- ggplot(ret_anno, aes(anno, fidelizzazione)) +
+  geom_line(colour = COL[["blu"]], linewidth = 1) +
+  geom_point(colour = COL[["blu"]], size = 2.4) +
+  geom_text(data = \(x) filter(x, anno == 2024),
+            aes(label = perc(fidelizzazione)), vjust = 1.9, size = 3.3) +
+  geom_text(data = \(x) filter(x, anno == 2026),
+            aes(label = perc(fidelizzazione)), vjust = -1.1, size = 3.3) +
+  scale_y_continuous(labels = perc, limits = c(0.8, 0.95)) +
+  scale_x_continuous(breaks = seq(2016, 2026, 2)) +
+  labs(title = "Fidelizzazione", x = NULL, y = NULL) + tema()
+g_aum <- ggplot(ret_anno, aes(anno, aumento)) +
+  geom_col(aes(fill = aumento > 0.04), width = 0.7) +
+  scale_fill_manual(values = c(`TRUE` = COL[["arancio"]], `FALSE` = "#b9cde6"), guide = "none") +
+  scale_y_continuous(labels = perc) +
+  scale_x_continuous(breaks = seq(2016, 2026, 2)) +
+  labs(title = "Aumento medio di premio al rinnovo", x = NULL, y = NULL) + tema()
+g_ret + g_aum
+```
+
+Il calo del 2024 coincide con il picco degli **aumenti tariffari**: quando il premio cresce, il
+cliente confronta le offerte e una parte se ne va. È il momento in cui una telefonata preventiva
+vale di più (vedi la [sezione sull'abbandono](#abbandono)).
+
+## Obiettivi 2026 {#obiettivi}
+
+Gli obiettivi assegnati dalla compagnia sono ipotetici: **+6% dei premi danni non auto** rispetto al
+2025, **+10% di nuova produzione vita** e **fidelizzazione almeno all'89%**. Per stimare la chiusura
+dell'anno uso il peso medio di dicembre sul totale annuo negli anni 2021–2025.
+
+```{r obiettivi}
+nuova_vita <- d$titoli |>
+  filter(prodotto %in% c("TCM", "PIP", "RISPARMIO"), tipo_titolo == "Nuova produzione")
+serie <- bind_rows(
+  d$titoli |> filter(prodotto %in% setdiff(DANNI, "RCA")) |> mutate(voce = "Premi danni non auto"),
+  nuova_vita |> mutate(voce = "Nuova produzione vita")) |>
+  mutate(anno = as.integer(format(inizio_periodo, "%Y")),
+         dic = format(inizio_periodo, "%m") == "12")
+
+peso_dic <- serie |> filter(anno %in% 2021:2025) |>
+  group_by(voce, anno) |> summarise(q = sum(premio[dic]) / sum(premio), .groups = "drop") |>
+  group_by(voce) |> summarise(peso_dic = mean(q))
+
+ob <- serie |> filter(anno %in% c(2025, 2026)) |>
+  group_by(voce) |>
+  summarise(a2025 = sum(premio[anno == 2025]), ytd = sum(premio[anno == 2026])) |>
+  left_join(peso_dic, by = "voce") |>
+  mutate(proiezione = ytd / (1 - peso_dic),
+         obiettivo = a2025 * ifelse(voce == "Premi danni non auto", 1.06, 1.10),
+         mancano = pmax(obiettivo - proiezione, 0),
+         raggiungimento = proiezione / obiettivo)
+
+ret26 <- ret_anno$fidelizzazione[ret_anno$anno == 2026]
+tab_ob <- bind_rows(
+  ob |> transmute(Obiettivo = voce, `2025` = euro(a2025), `2026 al 30/11` = euro(ytd),
+                  `Proiezione fine anno` = euro(proiezione), Target = euro(obiettivo),
+                  `Raggiungimento previsto` = perc(raggiungimento)),
+  tibble(Obiettivo = "Fidelizzazione clienti",
+         `2025` = perc(ret_anno$fidelizzazione[ret_anno$anno == 2025]),
+         `2026 al 30/11` = perc(ret26), `Proiezione fine anno` = perc(ret26),
+         Target = "89%", `Raggiungimento previsto` = ifelse(ret26 >= 0.89, "Raggiunto", "Non raggiunto")))
+knitr::kable(tab_ob, align = c("l", rep("r", 5)))
+```
+
+```{r obiettivi-testo}
+#| include: false
+gap_danni <- ob$mancano[ob$voce == "Premi danni non auto"]
+gap_vita  <- ob$mancano[ob$voce == "Nuova produzione vita"]
+```
+
+`r if (gap_danni > 0) paste0("Per i premi danni non auto mancano circa **", euro(gap_danni), "**: equivalgono a circa ", round(gap_danni / 250), " nuove polizze casa o infortuni a dicembre, un numero che la lista di cross-selling può aiutare a raggiungere.") else "L'obiettivo sui premi danni non auto è in linea per essere raggiunto."`
+`r if (gap_vita > 0) paste0(" Per la nuova produzione vita mancano circa **", euro(gap_vita), "**.") else " L'obiettivo di nuova produzione vita è in linea per essere raggiunto."`
+
+# Rischio di abbandono {#abbandono}
+
+## Chi se ne va
+
+```{r abbandono-descr}
+#| fig-height: 4
+#| fig-cap: "Tasso di abbandono al rinnovo per alcune caratteristiche (rinnovi dicembre 2021 – novembre 2026)."
+rin <- d$rinnovi |> filter(data_rinnovo > as.Date("2021-11-30")) |> prepara_x()
+descr <- bind_rows(
+  rin |> group_by(gruppo = n_prod_c) |> summarise(t = mean(abbandono), n = n()) |>
+    mutate(var = "Prodotti posseduti"),
+  rin |> mutate(gruppo = cut(aumento_pct, c(-Inf, 0, 5, 10, Inf),
+                             c("Nessuno o calo", "0-5%", "5-10%", "Oltre 10%"))) |>
+    group_by(gruppo) |> summarise(t = mean(abbandono), n = n()) |>
+    mutate(var = "Aumento di premio"),
+  rin |> group_by(gruppo = pagamento) |> summarise(t = mean(abbandono), n = n()) |>
+    mutate(var = "Pagamento")) |>
+  mutate(gruppo = as.character(gruppo))
+descr |>
+  mutate(var = factor(var, c("Prodotti posseduti", "Aumento di premio", "Pagamento")),
+         gruppo = fct_inorder(gruppo)) |>
+  ggplot(aes(t, fct_rev(gruppo))) +
+  geom_col(fill = COL[["arancio"]], width = 0.65) +
+  geom_text(aes(label = perc(t)), hjust = -0.25, size = 3.2) +
+  facet_wrap(~var, scales = "free_y", ncol = 3) +
+  scale_x_continuous(labels = perc, expand = expansion(mult = c(0, 0.25))) +
+  labs(x = "Tasso di abbandono", y = NULL) + tema()
+```
+
+## Il modello
+
+Per stimare l'effetto di ogni fattore **a parità degli altri** uso un modello di Cox con
+l'anzianità del cliente come scala temporale (dati in forma *start–stop*, un intervallo per anno di
+permanenza). Il grafico mostra gli **hazard ratio**: un valore di 2 significa un rischio di abbandono
+circa doppio rispetto alla categoria di riferimento.
+
+```{r cox}
+#| fig-height: 4.8
+#| fig-cap: "Hazard ratio di abbandono con intervalli di confidenza al 95%. Riferimenti: 1 prodotto, età 45-59, pagamento in agenzia."
+rin_all <- d$rinnovi |> prepara_x()
+cox <- coxph(Surv(anzianita - 1, anzianita, abbandono) ~ n_prod_c + ha_vita + I(aumento_pct / 5) +
+               sinistro + cl_eta + pagamento, data = rin_all, cluster = id_cliente)
+etichette <- c(
+  "n_prod_c2 prodotti" = "2 prodotti (vs 1)", "n_prod_c3 o più" = "3 o più prodotti (vs 1)",
+  "ha_vitaTRUE" = "Ha una polizza vita", "I(aumento_pct/5)" = "Aumento di premio (+5 punti)",
+  "sinistroTRUE" = "Sinistro nell'ultimo anno", "cl_eta<30" = "Età < 30 (vs 45-59)",
+  "cl_eta30-44" = "Età 30-44", "cl_eta60-74" = "Età 60-74", "cl_eta75+" = "Età 75+",
+  "cl_etaImpresa" = "Impresa", "pagamentoAddebito SDD" = "Addebito SDD (vs in agenzia)",
+  "pagamentoOnline" = "Pagamento online")
+hr <- broom::tidy(cox, conf.int = TRUE, exponentiate = TRUE) |>
+  mutate(lab = etichette[term], lab = fct_rev(fct_inorder(lab)),
+         dir = ifelse(estimate > 1, "Aumenta il rischio", "Riduce il rischio"))
+ggplot(hr, aes(estimate, lab, colour = dir)) +
+  geom_vline(xintercept = 1, colour = GRIGIO, linetype = 2) +
+  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0, linewidth = 0.8) +
+  geom_point(size = 2.6) +
+  scale_x_log10(breaks = c(0.25, 0.5, 1, 2, 4)) +
+  scale_colour_manual(values = c("Aumenta il rischio" = COL[["arancio"]],
+                                 "Riduce il rischio" = COL[["blu"]])) +
+  labs(x = "Hazard ratio (scala logaritmica)", y = NULL) + tema()
+```
+
+I fattori più importanti sono quelli **su cui l'agenzia può agire**: avere più di un prodotto e la
+domiciliazione del pagamento riducono molto il rischio, mentre aumenti di premio e sinistri recenti
+lo fanno crescere.
+
+## Quanto è affidabile la previsione
+
+Per la lista operativa uso una **regressione logistica** sugli stessi fattori. Per verificarne la
+capacità predittiva la stimo sui rinnovi fino a novembre 2025 e la provo sui rinnovi dei dodici mesi
+successivi, che il modello non ha mai visto.
+
+```{r validazione}
+#| fig-height: 3.8
+#| fig-cap: "Tasso di abbandono osservato nel periodo di prova, per decile di rischio previsto."
+form <- abbandono ~ n_prod_c + ha_vita + aumento_pct + sinistro + cl_eta + pagamento + anz_c
+train <- rin_all |> filter(data_rinnovo > as.Date("2019-11-30"), data_rinnovo <= as.Date("2025-11-30"))
+test  <- rin_all |> filter(data_rinnovo > as.Date("2025-11-30"))
+m_val <- glm(form, family = binomial, data = train)
+test$p <- predict(m_val, test, type = "response")
+auc_val <- as.numeric(auc(test$abbandono, test$p, quiet = TRUE))
+dec <- test |> mutate(decile = ntile(-p, 10)) |>
+  group_by(decile) |> summarise(oss = mean(abbandono), prev = mean(p), n = n())
+lift_top <- dec$oss[1] / mean(test$abbandono)
+ggplot(dec, aes(factor(decile), oss)) +
+  geom_col(fill = COL[["arancio"]], width = 0.7) +
+  geom_point(aes(y = prev), shape = 21, fill = "white", colour = "#333333", size = 2.4) +
+  geom_hline(yintercept = mean(test$abbandono), linetype = 2, colour = GRIGIO) +
+  annotate("text", x = 10.4, y = mean(test$abbandono), label = "media", vjust = -0.5,
+           hjust = 1, size = 3, colour = "#555555") +
+  scale_y_continuous(labels = perc) +
+  labs(x = "Decile di rischio previsto (1 = clienti più a rischio)", y = "Tasso di abbandono",
+       caption = "Barre: abbandono osservato. Punti: abbandono previsto dal modello.") + tema()
+```
+
+Nel periodo di prova il modello ha un'**AUC di `r fmt(auc_val, 2)`**. Il 10% dei clienti indicato
+come più a rischio ha avuto un tasso di abbandono **`r fmt(lift_top, 1)` volte la media**: concentrare
+le chiamate su di loro rende molto di più che chiamare a caso.
+
+## Lista di chiamate per dicembre e gennaio {#lista-chiamate}
+
+Ristimo il modello su tutti i rinnovi dal dicembre 2019 e lo applico ai **`r nrow(d$prossimi)` clienti
+attivi** con rinnovo tra il 1° dicembre 2026 e il 31 gennaio 2027. Per ogni cliente calcolo le
+**provvigioni a rischio** (probabilità di abbandono × provvigioni annue) e il **motivo principale**,
+cioè il fattore che pesa di più sul suo rischio.
+
+```{r lista}
+m_fin <- glm(form, family = binomial,
+             data = rin_all |> filter(data_rinnovo > as.Date("2019-11-30")))
+pross <- d$prossimi |> prepara_x()
+pross$p <- predict(m_fin, pross, type = "response")
+
+# motivo principale: il termine con il contributo più alto al logit
+contr <- predict(m_fin, pross, type = "terms")
+nomi_motivo <- c(n_prod_c = "Un solo prodotto", ha_vita = "Nessuna polizza vita",
+                 aumento_pct = "Aumento di premio", sinistro = "Sinistro recente",
+                 cl_eta = "Fascia d'età", pagamento = "Pagamento non domiciliato",
+                 anz_c = "Cliente recente")
+pross$motivo <- nomi_motivo[colnames(contr)[max.col(contr, ties.method = "first")]]
+
+lista <- pross |>
+  left_join(d$clienti |> select(id_cliente, tipo, zona, consenso_mkt), by = "id_cliente") |>
+  mutate(provv_a_rischio = p * provvigioni_annue) |>
+  arrange(desc(provv_a_rischio)) |>
+  mutate(priorita = row_number())
+write_csv(lista |> select(priorita, id_cliente, data_rinnovo, prodotti, premio_danni,
+                          aumento_pct, sinistro, p_abbandono = p, provvigioni_annue,
+                          provv_a_rischio, motivo),
+          "../output/lista_chiamate_dic2026_gen2027.csv")
+
+lista |> slice_head(n = 15) |>
+  transmute(`#` = priorita, Cliente = id_cliente, Rinnovo = format(data_rinnovo, "%d/%m/%Y"),
+            Prodotti = prodotti, `Aumento` = paste0(fmt(aumento_pct, 1), "%"),
+            `Prob. abbandono` = perc(p), `Provv. annue` = euro(provvigioni_annue),
+            `Provv. a rischio` = euro(provv_a_rischio), `Motivo principale` = motivo) |>
+  knitr::kable(align = c("r", "l", "l", "l", "r", "r", "r", "r", "l"))
+```
+
+```{r lista-valore}
+#| include: false
+top <- 100
+a_rischio_tot <- sum(lista$provv_a_rischio)
+a_rischio_top <- sum(lista$provv_a_rischio[1:top])
+recupero <- 0.30 * a_rischio_top
+```
+
+La lista completa è nel file `output/lista_chiamate_dic2026_gen2027.csv`. Nei due mesi sono a rischio
+in totale circa **`r euro(a_rischio_tot)` di provvigioni annue**; i primi `r top` clienti della lista
+ne concentrano il `r fmtp(a_rischio_top / a_rischio_tot, 0)`. Se una telefonata riducesse del 30% il
+loro rischio di abbandono (un'ipotesi da verificare sul campo), si salverebbero circa
+**`r euro(recupero)` di provvigioni ogni anno**, e ancora di più contando gli anni successivi.
+
+::: {.callout-tip}
+## Come verificare se funziona
+Il modo corretto è un piccolo **esperimento**: dividere a caso i clienti ad alto rischio in due
+gruppi, chiamarne solo uno e confrontare i tassi di rinnovo. In due o tre mesi si misura l'effetto
+reale delle chiamate invece di ipotizzarlo.
+:::
+
+# Cross-selling {#cross-selling}
+
+## Chi compra un prodotto in più
+
+Ad ogni rinnovo osservo se il cliente ha **aggiunto** un prodotto. Per ciascun prodotto stimo una
+regressione logistica sui clienti che non lo possedevano: la probabilità di acquisto dipende da età,
+composizione del nucleo familiare, zona, anzianità, prodotti già posseduti e consenso commerciale.
+
+```{r xsell-modelli}
+target <- c("CASA", "INFORTUNI", "SALUTE", "TCM", "PIP", "RISPARMIO")
+rin_pf <- d$rinnovi |>
+  filter(!abbandono, data_rinnovo > as.Date("2016-11-30")) |>
+  inner_join(d$clienti |> filter(tipo == "Persona fisica") |>
+               select(id_cliente, nucleo, zona, consenso_mkt), by = "id_cliente") |>
+  prepara_x() |>
+  mutate(nucleo_c = factor(pmin(nucleo, 4), 1:4, c("1", "2", "3", "4+")))
+
+form_x <- y ~ cl_eta + nucleo_c + zona + anz_c + n_prod_c + ha_vita + consenso_mkt
+stima <- function(t, dati) {
+  dd <- dati |> filter(!grepl(t, prodotti, fixed = TRUE)) |>
+    mutate(y = !is.na(prodotto_aggiunto) & prodotto_aggiunto == t)
+  glm(form_x, family = binomial, data = dd)
+}
+modelli <- setNames(lapply(target, stima, dati = rin_pf), target)
+
+# validazione temporale per la polizza casa
+m_casa_val <- stima("CASA", rin_pf |> filter(data_rinnovo <= as.Date("2025-11-30")))
+test_casa  <- rin_pf |> filter(data_rinnovo > as.Date("2025-11-30"), !grepl("CASA", prodotti)) |>
+  mutate(y = !is.na(prodotto_aggiunto) & prodotto_aggiunto == "CASA")
+auc_casa <- as.numeric(auc(test_casa$y, predict(m_casa_val, test_casa, type = "response"), quiet = TRUE))
+```
+
+```{r xsell-eta}
+#| fig-height: 3.8
+#| fig-cap: "Probabilità annua di acquisto prevista per fascia d'età (cliente tipo: nucleo di 3 persone, prima cintura, 3-7 anni in agenzia, solo RCA, con consenso)."
+tipo_cli <- expand_grid(cl_eta = factor(c("<30", "30-44", "45-59", "60-74", "75+"),
+                                        levels = levels(rin_pf$cl_eta)),
+                        nucleo_c = factor("3", levels(rin_pf$nucleo_c)),
+                        zona = "Prima cintura", anz_c = factor("3-7 anni", levels(rin_pf$anz_c)),
+                        n_prod_c = factor("1 prodotto", levels(rin_pf$n_prod_c)),
+                        ha_vita = FALSE, consenso_mkt = TRUE)
+prev_eta <- bind_rows(lapply(target, \(t) tipo_cli |>
+  mutate(prodotto = t, p = predict(modelli[[t]], tipo_cli, type = "response"))))
+prev_eta |>
+  mutate(prodotto = factor(prodotto, target),
+         cl_eta = factor(cl_eta, c("<30", "30-44", "45-59", "60-74", "75+"))) |>
+  ggplot(aes(cl_eta, p, group = prodotto, colour = prodotto)) +
+  geom_line(linewidth = 1) + geom_point(size = 2) +
+  scale_colour_manual(values = COL_PROD[target]) +
+  scale_y_continuous(labels = perc) +
+  labs(x = "Fascia d'età", y = "Probabilità di acquisto al rinnovo") + tema() +
+  guides(colour = guide_legend(nrow = 1))
+```
+
+I profili sono quelli attesi: polizza casa soprattutto tra i 35 e i 75 anni, TCM e previdenza
+complementare tra i giovani adulti, risparmio che cresce con l'età. Nel periodo di prova il modello
+per la polizza casa ha un'AUC di **`r fmt(auc_casa, 2)`**: un valore modesto, tipico dei modelli di
+propensione all'acquisto, perché la decisione di comprare dipende da molti fattori che l'agenzia non
+registra (casa di proprietà, mutuo, eventi familiari). Il modello serve a **ordinare** i clienti, non
+a prevedere con certezza chi comprerà; raccogliere qualche informazione in più al rinnovo lo
+migliorerebbe molto.
+
+## Il prodotto da proporre a ogni cliente
+
+Per ogni cliente attivo (persona fisica, con consenso commerciale) calcolo per ciascun prodotto che
+non possiede il **valore atteso** = probabilità di acquisto × premio medio del prodotto × aliquota di
+provvigione, e scelgo il prodotto con il valore più alto (*next best offer*).
+
+```{r nbo}
+premio_medio <- pol_att |> group_by(prodotto) |> summarise(premio_medio = median(premio))
+oggi <- pol_att |>
+  group_by(id_cliente) |>
+  summarise(prodotti = paste(sort(unique(prodotto)), collapse = "+"),
+            n_prod = n_distinct(prodotto),
+            ha_vita = any(prodotto %in% c("TCM", "PIP", "RISPARMIO"))) |>
+  inner_join(d$clienti |> filter(tipo == "Persona fisica", consenso_mkt), by = "id_cliente") |>
+  mutate(eta = as.integer(format(DATA_RIF, "%Y")) - anno_nascita,
+         anzianita = as.integer((DATA_RIF - data_ingresso) / 365.25) + 1,
+         nucleo_c = factor(pmin(nucleo, 4), 1:4, c("1", "2", "3", "4+")),
+         pagamento = "In agenzia") |>
+  prepara_x()
+
+punteggi <- bind_rows(lapply(target, function(t) {
+  dd <- oggi |> filter(!grepl(t, prodotti, fixed = TRUE))
+  dd |> transmute(id_cliente, prodotti, eta, prodotto = t,
+                  p = predict(modelli[[t]], dd, type = "response"))
+})) |>
+  left_join(premio_medio, by = "prodotto") |>
+  mutate(valore_atteso = p * premio_medio * PROVV[prodotto])
+
+nbo <- punteggi |> group_by(id_cliente) |> slice_max(valore_atteso, n = 1, with_ties = FALSE) |>
+  ungroup() |> arrange(desc(valore_atteso)) |> mutate(priorita = row_number())
+write_csv(punteggi |> select(id_cliente, eta, prodotti_posseduti = prodotti, prodotto,
+                             prob_acquisto = p, premio_tipico = premio_medio, valore_atteso),
+          "../output/punteggi_per_prodotto.csv")
+write_csv(nbo |> select(priorita, id_cliente, eta, prodotti_posseduti = prodotti,
+                        prodotto_da_proporre = prodotto, prob_acquisto = p,
+                        premio_tipico = premio_medio, valore_atteso),
+          "../output/proposte_cross_selling.csv")
+
+nbo |> group_by(Prodotto = prodotto) |>
+  summarise(Clienti = n(), `Prob. media` = perc(mean(p)),
+            `Premio tipico` = euro(first(premio_medio)),
+            `Provvigioni attese` = euro(sum(valore_atteso))) |>
+  arrange(desc(Clienti)) |>
+  knitr::kable(align = c("l", "r", "r", "r", "r"))
+```
+
+La tabella riassume le proposte di `r fmt(nrow(nbo))` clienti; l'elenco completo, ordinato per valore
+atteso, è nel file `output/proposte_cross_selling.csv`. Le probabilità sono stimate sugli acquisti
+**spontanei** degli anni passati: con una proposta attiva, in particolare al momento del rinnovo RCA,
+il tasso di conversione è di solito più alto. Le liste servono soprattutto a **mettere in ordine** i
+clienti da contattare.
+
+::: {.callout-warning}
+## Un limite da tenere presente
+Il modello impara da ciò che l'agenzia ha venduto in passato: se finora certi prodotti sono stati
+proposti poco, il modello ne sottostima il potenziale. Per questo conviene riservare una parte dei
+contatti a proposte fuori dalla lista, e aggiornare il modello con i risultati.
+:::
+
+# Imprese senza polizza catastrofale {#catnat}
+
+Dal 2026 tutte le imprese con sede in Italia devono assicurare terreni, fabbricati, impianti e
+attrezzature contro le catastrofi naturali (legge 213/2023); le ultime scadenze, per le micro e
+piccole imprese di turismo, ristorazione e pesca, sono passate il 31 marzo 2026. Per l'agenzia è
+un'opportunità concreta: sono clienti che **devono** comprare la copertura.
+
+```{r catnat}
+imprese <- read_csv("../data/imprese.csv", show_col_types = FALSE)
+tasso_catnat <- c(Basso = 0.0004, Medio = 0.0008, Alto = 0.0016)   # tassi ipotetici sui beni
+provv_catnat <- 0.15                                                 # aliquota ipotetica
+
+cat_att <- imprese |>
+  semi_join(pol_att, by = "id_cliente") |>
+  mutate(stato = case_when(
+           catnat_in_agenzia ~ "Coperta in agenzia",
+           multirischi_in_agenzia ~ "Multirischi senza CatNat",
+           TRUE ~ "Nessuna polizza beni in agenzia"),
+         stato = factor(stato, c("Multirischi senza CatNat", "Nessuna polizza beni in agenzia",
+                                 "Coperta in agenzia")),
+         premio_stimato = round(beni_assicurabili * tasso_catnat[rischio_catastrofale], -1),
+         provvigione_stimata = premio_stimato * provv_catnat)
+
+cat_att |> group_by(Situazione = stato) |>
+  summarise(Imprese = n(), `Beni da assicurare` = euro(sum(beni_assicurabili)),
+            `Premio potenziale` = euro(sum(premio_stimato[stato != "Coperta in agenzia"])),
+            `Provvigioni potenziali` = euro(sum(provvigione_stimata[stato != "Coperta in agenzia"]))) |>
+  mutate(across(c(`Premio potenziale`, `Provvigioni potenziali`),
+                \(x) ifelse(Situazione == "Coperta in agenzia", "–", x))) |>
+  knitr::kable(align = c("l", "r", "r", "r", "r"))
+```
+
+Le imprese si dividono in tre gruppi, con priorità diverse:
+
+- **Multirischi senza CatNat:** l'impresa ha già in agenzia una polizza sui beni ma non la garanzia
+  catastrofale. È la priorità assoluta: probabilmente non è in regola, e la copertura si aggiunge
+  alla polizza che ha già.
+- **Nessuna polizza beni in agenzia:** l'impresa è cliente per altri prodotti (ad esempio l'RC auto).
+  Può essere assicurata altrove: va verificato, e se non lo è, la proposta parte da zero.
+- **Coperta in agenzia:** già in regola, nessuna azione.
+
+```{r catnat-lista}
+lista_catnat <- cat_att |>
+  filter(stato != "Coperta in agenzia") |>
+  arrange(stato, desc(premio_stimato)) |>
+  mutate(priorita = row_number())
+write_csv(lista_catnat |> select(priorita, id_cliente, stato, settore, dimensione,
+                                 rischio_catastrofale, beni_assicurabili, premio_stimato,
+                                 provvigione_stimata),
+          "../output/imprese_catnat.csv")
+lista_catnat |> slice_head(n = 10) |>
+  transmute(`#` = priorita, Impresa = id_cliente, Situazione = as.character(stato), Settore = settore,
+            Dimensione = dimensione, `Rischio` = rischio_catastrofale,
+            `Beni (migliaia €)` = num(beni_assicurabili / 1000), `Premio stimato` = euro(premio_stimato)) |>
+  knitr::kable(align = c("r", "l", "l", "l", "l", "l", "r", "r"))
+```
+
+L'elenco completo è in `output/imprese_catnat.csv`. Il premio è stimato con tassi ipotetici
+proporzionali al valore dei beni e alla classe di rischio della zona; con i dati reali si userebbe
+la tariffa della compagnia.
+
+# Polizze vita in scadenza {#vita-scadenze}
+
+Quando una polizza di risparmio scade, o supera il quinto anno e si può riscattare senza penali,
+il cliente ha una somma da reinvestire. Se l'agenzia non lo contatta per tempo, quei soldi
+finiscono spesso in banca. Conviene chiamarlo **due o tre mesi prima**.
+
+```{r vita}
+#| fig-height: 3.8
+#| fig-cap: "Valore stimato delle polizze di risparmio che scadono o escono dal periodo di penale nei prossimi 12 mesi, per mese."
+vita <- read_csv("../data/vita_dettagli.csv", show_col_types = FALSE)
+fine_finestra <- as.Date("2027-11-30")
+eventi_vita <- bind_rows(
+  vita |> filter(data_scadenza > DATA_RIF, data_scadenza <= fine_finestra) |>
+    transmute(id_polizza, id_cliente, data = data_scadenza, evento = "Scadenza", valore_attuale),
+  vita |> filter(fine_penali > DATA_RIF, fine_penali <= fine_finestra) |>
+    transmute(id_polizza, id_cliente, data = fine_penali, evento = "Fine penali di riscatto", valore_attuale)) |>
+  mutate(mese = as.Date(format(data, "%Y-%m-01")))
+
+eventi_vita |>
+  ggplot(aes(mese, valore_attuale, fill = evento)) +
+  geom_col(width = 25) +
+  scale_fill_manual(values = c("Scadenza" = COL[["blu"]], "Fine penali di riscatto" = COL[["arancio"]])) +
+  scale_y_continuous(labels = euro_k) +
+  scale_x_date(date_labels = "%b %y",
+               breaks = seq(as.Date("2026-12-01"), as.Date("2027-11-01"), by = "month")) +
+  labs(x = NULL, y = NULL) + tema()
+
+write_csv(eventi_vita |> arrange(data) |>
+            select(data, evento, id_cliente, id_polizza, valore_attuale),
+          "../output/scadenze_vita_12mesi.csv")
+```
+
+Nei prossimi 12 mesi **`r nrow(eventi_vita)` polizze** per circa
+**`r euro(sum(eventi_vita$valore_attuale))`** arrivano a scadenza o escono dal periodo di penale.
+L'elenco per data, con il valore stimato di ciascuna, è in `output/scadenze_vita_12mesi.csv`:
+è il calendario delle chiamate per il ramo vita.
+
+# Sconti al rinnovo: convengono? {#sconti}
+
+Gli aumenti di premio fanno perdere clienti (sezione [abbandono](#abbandono)). La domanda naturale è
+se convenga **limitare gli aumenti** con uno sconto. Uso il modello di abbandono per stimare cosa
+sarebbe successo negli ultimi 12 mesi se gli aumenti fossero stati limitati a una soglia, ad
+esempio "nessun cliente paga più del 10% in più". Confronto due strategie:
+
+- **Sconto a tutti:** chiunque abbia un aumento oltre la soglia riceve lo sconto.
+- **Sconto mirato:** lo sconto va solo ai clienti più a rischio di abbandono (probabilità almeno
+  del 20%).
+
+Per ogni soglia confronto le **provvigioni salvate** (clienti trattenuti × valore delle loro
+provvigioni nei prossimi 5 anni) con il **costo degli sconti**, cioè la riduzione di premio
+concessa ai clienti che rinnovano.
+
+```{r sconti}
+#| fig-height: 4
+#| fig-cap: "Provvigioni salvate in 5 anni per ogni euro di sconto concesso (rinnovi dicembre 2025 – novembre 2026)."
+ult <- rin_all |> filter(data_rinnovo > as.Date("2025-11-30"))
+r_ann <- 1 - mean(ult$abbandono)
+fattore_valore <- sum((r_ann / 1.03)^(0:4))   # valore di 1 € di provvigioni annue su 5 anni
+ult$p_old <- predict(m_fin, ult, type = "response")
+
+simula_soglia <- function(T, solo_rischio) {
+  x <- ult |> mutate(trattato = aumento_pct > T & (!solo_rischio | p_old >= 0.20))
+  x_new <- x |> mutate(aumento_pct = ifelse(trattato, T, aumento_pct))
+  x$p_new <- predict(m_fin, x_new, type = "response")
+  x |> filter(trattato) |>
+    summarise(soglia = T, clienti_scontati = n(),
+              clienti_salvati = sum(p_old - p_new),
+              provv_salvate = sum((p_old - p_new) * provvigioni_annue) * fattore_valore,
+              costo = sum((1 - p_new) * premio_danni * (1 - (1 + T / 100) / (1 + aumento_pct / 100)))) |>
+    mutate(resa = provv_salvate / costo,
+           strategia = ifelse(solo_rischio, "Sconto mirato", "Sconto a tutti"))
+}
+ris_sconti <- bind_rows(lapply(4:14, simula_soglia, solo_rischio = FALSE),
+                        lapply(4:14, simula_soglia, solo_rischio = TRUE))
+
+ggplot(ris_sconti, aes(soglia, resa, colour = strategia)) +
+  geom_hline(yintercept = 1, colour = GRIGIO, linetype = 2) +
+  annotate("text", x = 14, y = 1, label = "pareggio", vjust = -0.6, hjust = 1, size = 3.2, colour = "#555555") +
+  geom_line(linewidth = 1) + geom_point(size = 2) +
+  scale_colour_manual(values = c("Sconto a tutti" = COL[["arancio"]], "Sconto mirato" = COL[["blu"]])) +
+  scale_y_continuous(labels = euro, limits = c(0, NA)) +
+  scale_x_continuous(breaks = 4:14, labels = \(x) paste0(x, "%")) +
+  labs(x = "Aumento massimo concesso al rinnovo", y = "€ di provvigioni salvate per 1 € di sconto") + tema()
+```
+
+```{r sconti-tab}
+ris_sconti |> filter(soglia %in% c(6, 10)) |>
+  arrange(soglia, strategia) |>
+  transmute(Soglia = paste0(soglia, "%"), Strategia = strategia, `Clienti con sconto` = clienti_scontati,
+            `Clienti trattenuti` = fmt(clienti_salvati, 1), `Costo sconti` = euro(costo),
+            `Provvigioni salvate (5 anni)` = euro(provv_salvate), `Resa per 1 € di sconto` = euro(resa)) |>
+  knitr::kable(align = c("r", "l", rep("r", 5)))
+resa_max <- max(ris_sconti$resa)
+```
+
+In questo portafoglio **nessuno sconto si ripaga se è interamente a carico dell'agenzia**: nel
+caso migliore ogni euro di sconto salva circa `r euro(resa_max)` di provvigioni in cinque anni.
+Il motivo è semplice: lo sconto riduce il premio, mentre l'agenzia guadagna solo la provvigione,
+che sull'RC auto è una piccola parte del premio. In più, la maggior parte dei clienti con un aumento
+forte sarebbe rimasta comunque, e lo sconto viene pagato anche a loro.
+
+Lo **sconto mirato** rende sempre più di quello a tutti, perché concentra la spesa sui clienti per cui
+cambia davvero la decisione. La resa indica anche **quanta parte dello sconto l'agenzia può
+permettersi di pagare**: con una resa di `r euro(resa_max)`, lo sconto è sostenibile se l'agenzia ne
+copre al massimo circa il `r fmtp(resa_max, 0)` e il resto lo finanzia la compagnia: è un dato
+da verificare con l'agente, perché le regole sugli sconti cambiano da compagnia a compagnia.
+
+::: {.callout-warning}
+## Quanto fidarsi di questa stima
+Il modello misura quanto gli aumenti sono **associati** all'abbandono nei dati passati, e qui lo uso
+come se fosse un effetto causale: è un'ipotesi forte. Prima di adottare una politica di sconti
+conviene provarla con un esperimento: offrire lo sconto a metà dei clienti a rischio, scelti a caso,
+e confrontare i tassi di rinnovo con l'altra metà.
+:::
+
+# Sinistri e redditività tecnica {#sinistri}
+
+## Rapporto sinistri/premi per anno
+
+Il rapporto sinistri/premi (*loss ratio*) è calcolato sui **premi di competenza**: ogni premio
+annuo viene ripartito tra gli anni solari in proporzione ai giorni di copertura. I sinistri sono
+attribuiti all'anno in cui sono avvenuti e valutati all'importo stimato.
+
+```{r lr-anno}
+#| fig-height: 4.2
+#| fig-cap: "Loss ratio dei rami danni per anno, con e senza i sinistri sopra i 50.000 €. Il 2026 è parziale (fino al 30 novembre)."
+comp <- competenza_annua(d$titoli |> filter(prodotto %in% DANNI), anni = 2016:2026)
+sin_anno <- d$sinistri |> mutate(anno = as.integer(format(data_sinistro, "%Y"))) |>
+  filter(anno >= 2016) |>
+  group_by(anno) |>
+  summarise(sinistri = sum(importo), grandi = sum(importo[importo > 50000]), n_grandi = sum(importo > 50000))
+lr <- comp |> group_by(anno) |> summarise(premi = sum(premio_competenza)) |>
+  left_join(sin_anno, by = "anno") |>
+  mutate(lr = sinistri / premi, lr_senza = (sinistri - grandi) / premi)
+lr_media <- with(filter(lr, anno <= 2025), sum(sinistri) / sum(premi))
+ggplot(lr, aes(anno)) +
+  geom_col(aes(y = lr, fill = "Tutti i sinistri"), width = 0.7) +
+  geom_line(aes(y = lr_senza, colour = "Senza sinistri > 50.000 €"), linewidth = 1) +
+  geom_point(aes(y = lr_senza, colour = "Senza sinistri > 50.000 €"), size = 2.2) +
+  geom_text(data = \(x) filter(x, n_grandi > 0), aes(y = lr, label = paste0(n_grandi, " gr.")),
+            vjust = -0.5, size = 3, colour = "#555555") +
+  scale_fill_manual(values = c("Tutti i sinistri" = "#b9cde6")) +
+  scale_colour_manual(values = c("Senza sinistri > 50.000 €" = COL[["blu"]])) +
+  scale_y_continuous(labels = perc, expand = expansion(mult = c(0, 0.1))) +
+  scale_x_continuous(breaks = 2016:2026) +
+  labs(x = NULL, y = "Loss ratio", caption = "Sopra le barre: numero di sinistri superiori a 50.000 €.") +
+  tema()
+```
+
+Escludendo i sinistri molto gravi, il rapporto sinistri/premi è **stabile**; le oscillazioni da un
+anno all'altro dipendono quasi solo da pochi eventi di grande importo. Su un portafoglio di queste
+dimensioni il loss ratio di un singolo anno va quindi letto con prudenza. Nel periodo 2016–2025 il
+valore complessivo è del **`r fmtp(lr_media, 0)`**.
+
+```{r concentrazione}
+#| include: false
+imp <- sort(d$sinistri$importo, decreasing = TRUE)
+quota_top1 <- sum(imp[1:ceiling(0.01 * length(imp))]) / sum(imp)
+quota_top5 <- sum(imp[1:ceiling(0.05 * length(imp))]) / sum(imp)
+```
+
+I sinistri hanno una distribuzione molto asimmetrica: l'1% più costoso vale il
+**`r fmtp(quota_top1, 0)`** del costo totale, il 5% più costoso il **`r fmtp(quota_top5, 0)`**.
+
+## Loss ratio per prodotto, con l'incertezza
+
+Per capire se un prodotto è davvero meno redditizio di un altro bisogna considerare l'incertezza.
+Calcolo il loss ratio 2022–2026 per prodotto con un intervallo di confidenza ottenuto con il
+**bootstrap**, ricampionando le polizze.
+
+```{r lr-prodotto}
+#| fig-height: 3.8
+#| fig-cap: "Loss ratio 2022–2026 per prodotto con intervallo bootstrap al 95% (1.000 ricampionamenti)."
+pol_lr <- comp |> filter(anno >= 2022) |>
+  group_by(id_polizza, prodotto) |> summarise(premi = sum(premio_competenza), .groups = "drop") |>
+  left_join(d$sinistri |> filter(data_sinistro >= as.Date("2022-01-01")) |>
+              group_by(id_polizza) |> summarise(sin = sum(importo)), by = "id_polizza") |>
+  mutate(sin = coalesce(sin, 0))
+boot_lr <- pol_lr |> group_by(prodotto) |>
+  group_modify(function(x, ...) {
+    b <- replicate(1000, { i <- sample.int(nrow(x), replace = TRUE); sum(x$sin[i]) / sum(x$premi[i]) })
+    tibble(lr = sum(x$sin) / sum(x$premi), lo = quantile(b, 0.025), hi = quantile(b, 0.975),
+           n = nrow(x))
+  }) |> ungroup()
+ggplot(boot_lr, aes(lr, fct_reorder(prodotto, lr))) +
+  geom_vline(xintercept = 1, colour = GRIGIO, linetype = 2) +
+  geom_errorbarh(aes(xmin = lo, xmax = hi), height = 0, colour = COL[["blu"]], linewidth = 0.9) +
+  geom_point(size = 2.8, colour = COL[["blu"]]) +
+  geom_text(aes(label = paste0(n, " polizze")), vjust = -1, size = 3, colour = "#555555") +
+  scale_x_continuous(labels = perc) +
+  labs(x = "Loss ratio", y = NULL) + tema()
+```
+
+Gli intervalli dei prodotti con poche polizze, come le multirischi per le imprese, sono molto larghi:
+un solo sinistro importante cambia il risultato. Prima di concludere che un prodotto "va male"
+servono più anni di dati o il confronto con i dati della compagnia.
+
+## Frequenza dei sinistri RC auto
+
+La frequenza dei sinistri RC auto si stima con una **regressione di Poisson** con l'esposizione
+(anni di copertura) come *offset*: è lo stesso approccio usato dalle compagnie per costruire le
+tariffe.
+
+```{r freq-rca}
+#| fig-height: 3.8
+#| fig-cap: "Frequenza relativa dei sinistri RC auto per età e zona (riferimento: 45-59 anni, prima cintura)."
+rca_py <- comp |> filter(prodotto == "RCA", anno >= 2019) |>
+  # una polizza può avere due periodi annui nello stesso anno solare: li sommo
+  group_by(id_polizza, anno) |> summarise(esposizione = sum(esposizione), .groups = "drop") |>
+  left_join(d$polizze |> select(id_polizza, id_cliente), by = "id_polizza") |>
+  left_join(d$clienti |> select(id_cliente, anno_nascita, zona, tipo), by = "id_cliente") |>
+  filter(tipo == "Persona fisica") |>
+  mutate(eta = anno - anno_nascita) |>
+  left_join(d$sinistri |> filter(prodotto == "RCA") |>
+              mutate(anno = as.integer(format(data_sinistro, "%Y"))) |>
+              count(id_polizza, anno, name = "n_sin"), by = c("id_polizza", "anno")) |>
+  mutate(n_sin = coalesce(n_sin, 0L), cl_eta = relevel(classe_eta(eta), "45-59"),
+         zona = relevel(factor(zona), "Prima cintura"))
+m_freq <- glm(n_sin ~ cl_eta + zona + offset(log(esposizione)), family = poisson, data = rca_py)
+freq_base <- sum(rca_py$n_sin) / sum(rca_py$esposizione)
+broom::tidy(m_freq, conf.int = TRUE, exponentiate = TRUE) |>
+  filter(term != "(Intercept)") |>
+  # etichette prese dai livelli dei fattori, nello stesso ordine dei coefficienti
+  mutate(lab = c(levels(rca_py$cl_eta)[-1], levels(rca_py$zona)[-1]),
+         gruppo = rep(c("Età", "Zona"), c(nlevels(rca_py$cl_eta) - 1, nlevels(rca_py$zona) - 1)),
+         lab = factor(lab, rev(lab))) |>
+  ggplot(aes(estimate, lab)) +
+  geom_vline(xintercept = 1, colour = GRIGIO, linetype = 2) +
+  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0, colour = COL[["blu"]], linewidth = 0.9) +
+  geom_point(size = 2.6, colour = COL[["blu"]]) +
+  facet_wrap(~gruppo, scales = "free_y") +
+  scale_x_log10() +
+  labs(x = "Rapporto di frequenza (scala logaritmica)", y = NULL) + tema()
+```
+
+La frequenza media è di **`r fmt(100 * freq_base, 1)` sinistri ogni 100 veicoli-anno**. I conducenti
+sotto i 30 anni e oltre i 75, e i residenti in città, hanno frequenze più alte: è coerente con le
+tariffe più alte che pagano, ma conoscere questi numeri aiuta l'agenzia a valutare la qualità del
+proprio portafoglio rispetto alla media della compagnia.
+
+# Come si userebbe con i dati reali
+
+1. **Estrazioni necessarie.** Le stesse tabelle usate qui: anagrafica clienti, polizze con date e
+   stato, quietanze, sinistri con importi. Di solito sono disponibili come file Excel o CSV dal
+   gestionale della compagnia.
+2. **Aggiornamento mensile.** Il report è scritto in R e Quarto e si rigenera con un comando: ogni
+   mese l'agenzia riceve la nuova lista di chiamate e le proposte di cross-selling.
+3. **Misurare i risultati.** Registrare l'esito di ogni contatto (rinnovato, prodotto venduto, non
+   interessato) permette di valutare l'efficacia delle liste e di migliorare i modelli.
+4. **Privacy.** Le liste commerciali usano solo clienti con consenso al marketing; i dati sanitari
+   (polizze salute, sinistri con lesioni) non vengono usati per scopi commerciali.
+
+::: {.callout-note collapse="true"}
+## Dettagli tecnici dei modelli
+```{r dettagli}
+#| echo: true
+summary(m_fin)$coefficients |> round(3)
+```
+:::
