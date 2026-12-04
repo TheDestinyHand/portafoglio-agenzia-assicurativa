@@ -23,7 +23,10 @@ simulatori/
   modello.html             modello della pagina, con il segnaposto __PARAMETRI__
   index.html               pagina con i simulatori "Valore del cliente" e "Obiettivi" (si apre nel browser)
   parametri.json           i parametri stimati dai dati
-powerbi/                   i 9 file CSV da importare in Power BI (si generano con R/03_esporta_powerbi.R)
+powerbi/
+  *.csv                    i 9 file CSV per Power BI (generati da R/03_esporta_powerbi.R)
+  portafoglio_agenzia.pbit modello del report Power BI (5 pagine: panoramica, fidelizzazione,
+                           lista chiamate, cross-selling, sinistri)
 esegui_tutto.sh            esegue tutta la pipeline nell'ordine corretto
 ```
 
@@ -82,6 +85,17 @@ semi fissi: rieseguendo la pipeline si ottengono esattamente gli stessi dati e l
 
 Su Linux, se le lettere accentate non vengono visualizzate correttamente, impostare prima una
 lingua UTF-8: `export LANG=C.UTF-8`.
+
+## Il report Power BI
+
+Aprire `powerbi/portafoglio_agenzia.pbit` con Power BI Desktop. All'apertura viene chiesto il
+parametro **CartellaPowerBI**: inserire il percorso completo della cartella `powerbi/` sul proprio
+computer, con la barra finale (ad esempio `C:\Users\nome\portafoglio-agenzia-assicurativa\powerbi\`).
+Power BI carica i CSV e calcola le misure; il report si può poi salvare come `.pbix`. Per cambiare
+cartella in seguito: *Trasforma dati → Modifica parametri*.
+
+I CSV sono in formato italiano (separatore `;`, virgola decimale, valori logici come 1/0), quindi
+vanno letti con le impostazioni internazionali italiane.
 
 ## Usarlo con dati reali
 

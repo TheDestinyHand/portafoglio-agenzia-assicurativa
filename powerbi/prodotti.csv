@@ -1,0 +1,9 @@
+prodotto;ramo;gruppo;aliquota_provvigione;ordine
+RCA;Danni;RC auto;0,080;1
+CASA;Danni;Altri danni;0,200;2
+INFORTUNI;Danni;Altri danni;0,220;3
+SALUTE;Danni;Altri danni;0,150;4
+MULTIRISCHI;Danni;Altri danni;0,180;5
+TCM;Vita;Vita premi annui;0,250;6
+PIP;Vita;Vita premi annui;0,060;7
+RISPARMIO;Vita;Vita premi unici;0,015;8
